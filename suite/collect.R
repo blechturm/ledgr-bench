@@ -65,6 +65,10 @@ refusal <- function(e, launch) {
     if (!identical(written_by, arm)) return(paste("the", arm, "capture was not written by the", arm, "arm"))
     if (durable && !identical(as.character(native$run_id), planned[runs]))
       return(paste("the", arm, "capture is not the", arm, "arm's last run"))
+    # A sweep has no run record. Its own account of the captured call is one
+    # finished candidate; the arm's other calls must have equal outputs.
+    if (suite_reduced(engine) && !suite_sweep_done(native))
+      return(paste("the", arm, "sweep did not finish its one candidate"))
     if (!identical(suite_control(native, bars, engine), expected))
       return(paste("the", arm, "results differ from the qualified results"))
     ids <- c(ids, as.character(book$run_id))
@@ -96,6 +100,10 @@ for (i in seq_along(completed)) {
     wrong[["a changed fill"]]$native$cold$fills$qty[1L] <- e$native$cold$fills$qty[1L] + 1
   wrong[["a book without its checks"]]$books$cold <- e$books$cold[c("iteration", "run_id")]
   wrong[["memory rows without figures"]]$memory <- e$memory["phase"]
+  if (suite_reduced(engine)) {
+    wrong[["a sweep that did not finish"]] <- e
+    wrong[["a sweep that did not finish"]]$native$warm$status <- "FAILED"
+  }
   missed <- names(wrong)[!vapply(wrong, function(bad) nzchar(refusal(bad, launches[i])), logical(1L))]
   # Another process's folder offered as this one must be refused too.
   if (!nzchar(refusal(e, paste0(launches[i], "0")))) missed <- c(missed, "another process's evidence")

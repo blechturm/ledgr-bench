@@ -19,9 +19,12 @@ suite_run <- function(prepared, trace = FALSE, opening_cash = 1e7, workflow = "s
       conditions <<- c(conditions, paste(class(w)[1L], conditionMessage(w)))
       invokeRestart("muffleWarning")
     })
-  stopifnot(nrow(sweep) == 1L, identical(as.character(sweep$status), "DONE"))
   equity <- as.data.frame(ledgr_sweep_returns(sweep))
   trades <- as.data.frame(ledgr_sweep_trades(sweep))
+  # The sweep's own account of its candidates is returned and checked after the
+  # clock, by whoever reads this capture. Changed 2026-12-22 after review: the
+  # check stood here, inside the clock.
   list(equity = equity[c("ts_utc", "equity")], closed_trades = trades[c("close_ts_utc", "realized_pnl")],
+    candidates = nrow(sweep), status = as.character(sweep$status),
     conditions = conditions, run_id = run_id)
 }

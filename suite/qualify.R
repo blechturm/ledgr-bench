@@ -22,7 +22,10 @@ for (engine in names(directories)) {
   warm <- suite_read(directories[[engine]], "warm", engine)
   # Averages and decision targets are read in the cold run only.
   reduced <- suite_reduced(engine)
-  fields <- Reduce(intersect, list(if (reduced) c("equity", "closed_trades") else c("fills", "equity", "holdings", "scores", "intent"),
+  # A sweep's own account of its call: one candidate, finished. Checked here,
+  # outside the clocks.
+  if (reduced) stopifnot(suite_sweep_done(cold), suite_sweep_done(warm))
+  fields <-Reduce(intersect, list(if (reduced) c("equity", "closed_trades") else c("fills", "equity", "holdings", "scores", "intent"),
     names(cold)[!vapply(cold, is.null, logical(1L))], names(warm)[!vapply(warm, is.null, logical(1L))]))
   # A second, independent run in the same process must reproduce the first.
   diff <- dense_diff(cold[fields], warm[fields], engine)

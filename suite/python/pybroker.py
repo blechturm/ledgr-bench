@@ -47,8 +47,13 @@ def run(prepared, trace=False):
         price=orders.fill_price, fee=orders.fees))
     equity = result.portfolio.reset_index().rename(columns={"date":"ts_utc"})
     positions = result.positions.reset_index()
-    holdings = positions.pivot(index="date", columns="symbol", values="long_shares").fillna(0)
-    holdings = holdings.reindex(index=equity.ts_utc, columns=sorted(prepared.symbol.unique()), fill_value=0).fillna(0)
+    # PyBroker lists held positions only: a symbol without a row at a bar is not
+    # held. A quantity it does list must be a number. Changed 2026-12-22 after
+    # review: a listed quantity that was missing would have been read as flat.
+    if not np.isfinite(positions.long_shares.to_numpy(dtype=float)).all():
+        raise ValueError("PyBroker listed a position without a quantity")
+    holdings = positions.pivot(index="date", columns="symbol", values="long_shares")
+    holdings = holdings.reindex(index=equity.ts_utc, columns=sorted(prepared.symbol.unique())).fillna(0)
     holdings.index.name="ts_utc"
     return dict(fills=fills, equity=equity[["ts_utc","cash","equity"]], holdings=holdings.reset_index(),
         scores=pd.DataFrame(scores, columns=["ts_utc","instrument_id","fast","slow"]) if trace else None,

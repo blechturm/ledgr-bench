@@ -297,6 +297,9 @@ suite_decision_control <- function(native) {
 # ledgr's sweep keeps reduced outputs: equity at every pulse and closed
 # trades, and no fills, cash or holdings.
 suite_reduced <- function(engine) identical(engine,"ledgr_sweep")
+# What the sweep itself said of the captured call: one candidate, finished.
+suite_sweep_done <- function(native) identical(as.integer(native$candidates),1L) &&
+  identical(as.character(native$status),"DONE")
 suite_control <- function(native,bars,engine,workflow=if(suite_reduced(engine)) "sweep" else "durable") {
   if(workflow=="durable") return(digest::digest(suite_financial(native,bars,engine),algo="sha256"))
   equity <- native$equity[c("ts_utc","equity")]

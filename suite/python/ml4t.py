@@ -76,9 +76,13 @@ def run(prepared, trace=False):
     equity = pd.DataFrame(dict(ts_utc=stamps(state["timestamp"]), cash=state["cash"].to_numpy(),
         equity=state["equity"].to_numpy()))
     # The engine lists only the assets held at each bar; an asset not listed is not held.
+    # A quantity it does list must be a number. Changed 2026-12-22 after review:
+    # a listed quantity that was missing would have been read as flat.
     held = result.to_holdings_dataframe()
     held = pd.DataFrame(dict(ts_utc=stamps(held["timestamp"]), instrument_id=held["asset"].to_list(),
         qty=held["quantity"].to_numpy()))
+    if not np.isfinite(held.qty.to_numpy(dtype=float)).all():
+        raise ValueError("ml4t-backtest listed a holding without a quantity")
     holdings = held.pivot(index="ts_utc", columns="instrument_id", values="qty")
     holdings = holdings.reindex(index=equity.ts_utc, columns=ids).fillna(0.0)
     holdings.index.name = "ts_utc"

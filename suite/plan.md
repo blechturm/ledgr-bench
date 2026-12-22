@@ -47,7 +47,7 @@ are kept as it reports them.
 | bt | 1.4.1 | `Algo`, `Strategy`, `Backtest`; `Security.transact` for share quantities. It trades at the close it decides on. | `suite/python/bt.py` |
 | PyBroker | 2.0.4 | `Strategy.add_execution` with `buy_delay = 1`, `sell_delay = 1`, `PriceType.OPEN`, unrounded prices. | `suite/python/pybroker.py` |
 | vectorbt | 1.2.2 | `MA.run` for the averages, `Portfolio.from_signals` with close signals shifted one bar and open prices; Numba engine. | `suite/python/vectorbt.py` |
-| zipline-reloaded | 3.2.1 | A data bundle, `history`, `order_target`, on a synthetic weekday calendar. Its bundle rounds prices and it trades at the next session's close. | `suite/python/zipline.py` |
+| zipline-reloaded | 3.2.1 | A data bundle, `history`, `order_target`, on a synthetic weekday calendar. Its bundle rounds prices and it fills an order at the close of the next bar: the next session's in daily mode, the next minute bar's in minute mode. | `suite/python/zipline.py` |
 | ml4t-backtest | 0.2.2 | `DataFeed`, `Strategy.on_data`, `Broker.buy` and `close_position`, `Engine.run`, at its defaults: next-bar open, whole shares, no costs. The strategy averages each asset's last ten closes itself, inside every run. | `suite/python/ml4t.py` |
 
 Workflow sources:
@@ -116,7 +116,12 @@ None computes a fill, a price, a balance or a holding.
   `Net.Value`.
 - **bt, PyBroker, ml4t-backtest and zipline** report holdings only for
   instruments that are held. An instrument without a row at a pulse is taken
-  as not held.
+  as not held. A quantity an engine does report must be a number: the
+  adapters of bt, PyBroker and ml4t-backtest stop on a missing one, and
+  zipline's rows are checked when they are read. Corrected 2026-12-22 after
+  the round 6 review: those three adapters had filled every missing cell
+  with zero, a reported quantity that was missing included. The check is one
+  pass over the engine's table, inside the clocks.
 - **ml4t-backtest** is asked to record holdings at every bar
   (`holdings_sampling = "bar"`), which it does not do by default and which
   costs it time and memory inside the clocks. Its portfolio rows are those
@@ -147,7 +152,11 @@ At the maintainer's direction, before any timed run that includes them.
   the realised result of every closed trade must agree within the balance
   bound. Its clocks are shown beside the others as a row that keeps less. It
   has no ratio against any engine, because no peer row keeps the same
-  reduced outputs.
+  reduced outputs. A sweep leaves no run record, so what is checked after
+  the clock is the sweep's own account of the captured call, one candidate
+  and finished, and that an arm's other calls gave equal outputs. Corrected
+  2026-12-22 after the round 6 review: the adapter had made that check
+  inside the clock.
 
 Disclosure: before this section was committed, both rows were run on 12x90
 in a throwaway store, with a development timing of each to test the
@@ -172,14 +181,14 @@ engine could be configured to do.
 | --- | --- | --- |
 | ledgr | fills, equity and cash per pulse | the run in its store: every fill, equity per pulse, and a run record with the hashes of the data and the configuration, from which positions can be rebuilt |
 | ledgr v0.2.2 | the same | the same kind of store, in its older format |
-| ledgr sweep | equity per pulse and closed trades | nothing |
+| ledgr sweep | equity per pulse and closed trades | no results; the snapshot of the input it was prepared from |
 | PMwR | journal of trades, cash, wealth and positions per pulse | nothing |
 | quantstrat | transactions per instrument, account and portfolio tables | nothing |
 | backtrader | the broker's order notifications and the values the strategy recorded per bar | nothing |
 | bt | transactions, values, cash and positions per bar | nothing |
 | PyBroker | orders, portfolio and positions per bar | nothing |
 | vectorbt | order records, cash, value and assets per bar | nothing |
-| zipline-reloaded | its result table with transactions and positions | nothing beyond its input bundle |
+| zipline-reloaded | its result table with transactions and positions; in minute mode also cash, equity and holdings read at every bar | no results; its input bundle |
 | ml4t-backtest | fills, portfolio state and holdings per bar | nothing |
 
 Environment: `docker/Dockerfile` with `docker/packages.lock.csv` for the R

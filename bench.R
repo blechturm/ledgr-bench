@@ -448,8 +448,16 @@ worker_files <- c("timing.json", "memory.csv", "phase.txt", "cold_books.csv", "w
 keep_evidence <- function(out, kept, captures = FALSE) {
   dir.create(kept, recursive = TRUE, showWarnings = FALSE)
   files <- intersect(c(worker_files, if (captures) list.files(out, pattern = "^(cold|warm)_.*[.](csv|rds)$")), list.files(out))
-  file.copy(file.path(out, files), kept)
-  invisible(files)
+  # Only what was in fact copied is reported as kept.
+  invisible(files[file.copy(file.path(out, files), kept)])
+}
+# When an error or an interrupt arrives while a process runs: what it wrote so
+# far is copied into the record and its attempt is closed as stopped. `attempts`
+# is the caller's list, changed in place.
+stop_attempt <- function(active, failure) {
+  kept <- try(keep_evidence(active$out, active$kept, captures = TRUE), silent = TRUE)
+  attempts[[active$key]]$status <<- paste("stopped:", failure)
+  attempts[[active$key]]$kept <<- if (inherits(kept, "try-error")) "nothing could be copied" else kept
 }
 # Compare one peer's stored or fresh outputs with ledgr's and label the pair.
 label_pair <- function(name, peer, input, ledgr_dir, peer_dir, out) system2(rscript, c("--vanilla",
@@ -593,10 +601,18 @@ if (command == "measure") {
   write_manifest("started")
   # The process running when an error or an interrupt arrives: what it wrote so
   # far is copied into the record before anything else.
-  active <- NULL
+  # And the block whose completed processes are being collected and stored:
+  # their captures are still in a temporary folder until that is done.
+  active <- collecting <- NULL
   stopped_by <- function(e) {
     failure <<- if (inherits(e, "interrupt")) "interrupted" else conditionMessage(e)
-    if (!is.null(active)) try(keep_evidence(active$out, active$kept, captures = TRUE), silent = TRUE)
+    if (!is.null(active)) try(stop_attempt(active, failure), silent = TRUE)
+    if (!is.null(collecting)) try({
+      for (repetition in collecting$done) keep_evidence(file.path(collecting$root, sprintf("rep_%02d", repetition)),
+        file.path(collecting$folder, sprintf("%s_%s_%02d", collecting$name, collecting$engine, repetition)), captures = TRUE)
+      cells[[length(cells) + 1L]] <<- list(workload = collecting$name, engine = collecting$engine,
+        source = paste("stopped while its processes were collected:", failure))
+    }, silent = TRUE)
   }
   tryCatch({
     # Before anything is timed: every input, every stored qualification, every
@@ -725,7 +741,7 @@ if (command == "measure") {
           a$loadavg_before <- readLines("/proc/loadavg")
           attempts[[a$id]] <- c(a, list(status = "started"))
           checkpoint()
-          active <- list(out = out, kept = file.path(p$folder, a$id))
+          active <- list(out = out, kept = file.path(p$folder, a$id), key = a$id)
           # The launch time is the start of the cold clock, so nothing is done
           # between taking it and starting the process: the attempt was written
           # above, and its token and command are added after it ends.
@@ -752,6 +768,7 @@ if (command == "measure") {
           checkpoint()
         }
         if (!is.null(stopped)) block <- paste("incomplete:", stopped)
+        collecting <- list(root = root, done = done, folder = p$folder, name = name, engine = engine)
         if (length(done)) {
           status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "collect.R")),
             paste0("--root=", shQuote(root)), paste0("--engine=", engine), paste0("--workload=", name),
@@ -779,6 +796,7 @@ if (command == "measure") {
             control = p$controls[[engine]]))$files
         if (kind == "release" && started) write_json(list(record = id, status = block, utc = now_utc(),
           correction = correction), ledger)
+        collecting <- NULL
         unlink(root, recursive = TRUE)
       }
       if (!is.null(clocks)) {
@@ -883,7 +901,7 @@ write_manifest("started")
 active <- NULL
 stopped_by <- function(e) {
   failure <<- if (inherits(e, "interrupt")) "interrupted" else conditionMessage(e)
-  if (!is.null(active)) try(keep_evidence(active$out, active$kept, captures = TRUE), silent = TRUE)
+  if (!is.null(active)) try(stop_attempt(active, failure), silent = TRUE)
 }
 complete <- FALSE
 tryCatch({
@@ -907,7 +925,7 @@ tryCatch({
     } else {
       attempts[[engine]] <- c(attempt, list(status = "started", started_utc = now_utc()))
       checkpoint()
-      active <- list(out = out, kept = file.path(record, engine))
+      active <- list(out = out, kept = file.path(record, engine), key = engine)
       call <- worker_call(engine, workload_name, input$path, out, "true")
       started <- proc.time()[["elapsed"]]
       # Untimed, so the plan's timing limits do not apply: two hours, then failed.
@@ -926,12 +944,14 @@ tryCatch({
           computed_for = id, created_utc = created, wall_sec_untimed = attempt$wall_sec_untimed))$files
         payload[[engine]] <- list(key = key, source = "computed for this record", computed_for = id,
           computed_utc = created, identity = identity, files = hashes)
+        # An earlier attempt that did not complete is no longer the last word.
+        unlink(paste0(stored, ".failed.json"))
       } else {
         attempt$kept <- keep_evidence(out, file.path(record, engine), captures = TRUE)
         # A qualification that ran and failed is known: a timing run carries
         # the engine as not timed on this workload instead of stopping.
         dir.create(payloads, recursive = TRUE, showWarnings = FALSE)
-        write_json(list(record = id, status = "failed", last_phase = phase, utc = now_utc()),
+        write_json(list(record = id, status = "failed", exit_code = status, last_phase = phase, utc = now_utc()),
           paste0(stored, ".failed.json"))
       }
       active <- NULL

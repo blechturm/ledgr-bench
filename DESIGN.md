@@ -312,6 +312,28 @@ adapter's projections; identities carry the whole image; a release name
 must resolve to the commit measured; the priming clocks are no longer
 called a first run after installation.
 
+Round 6 (2026-12-22) reviewed those fixes, the two ledgr rows, 500x1260 and
+the sixty records made with them: changes required, seven findings. It found
+seven of the twelve round 5 findings fixed and five partly, both ledgr rows
+running the plan's strategy through their own public interfaces, their
+identities separate, and every recorded label supported. Its fixes: the
+adapters of bt, PyBroker and ml4t-backtest stop on a reported quantity that
+is missing instead of reading it as flat; the sweep's own status is checked
+after the clock, not inside it; an attempt stopped by an error in the tool
+is closed as stopped, and a block stopped while its processes are collected
+keeps their captures; the table of what each workflow leaves and zipline's
+description say what minute mode does. Two findings were declined and are
+listed below. The fixes to round 6 have not been reviewed.
+
+A test made for round 6 showed what an interrupt does. An interrupt signal
+sent to the tool while an engine process runs ends that process and not the
+tool: the attempt is recorded as failed with what the process had written,
+and the tool goes on to the next engine. A qualification stopped that way
+is recorded as one that did not complete, which a timing run carries as not
+timed until the qualification is run again and completes. To stop the tool
+itself the container has to be stopped, and then the record is what was
+written before each launch.
+
 What the code does now, as far as its own checks and rehearsals show:
 
 - Between an arm's start and finish there is only the engine's runs.
@@ -350,7 +372,20 @@ Declined, with the reason:
 - Installing Python packages from built distributions only. lib-pybroker
   and peewee, which zipline needs, are published as source archives only.
   They are built from their hashed archives; the tools that build them are
-  held to the lock's date, not to a hash.
+  held to the lock's date, not to a hash. Two builds of the image may
+  therefore differ in those tools. A replay in the same finished image is
+  not affected; a rebuilt image is a new environment with a new key.
+- Carrying a peer as not timed when its processes finished and its results
+  then fail their checks (round 6). That is not an ordinary outcome like a
+  peer that cannot finish a workload: it means the peer's results or the
+  checks are wrong, and which is not known. The timing command finds it
+  before the window opens, stops, and costs no timing.
+- Checking each Python environment against its lock again before the window
+  opens (round 6). The image is checked against every lock file when it is
+  built, the image's key is in every identity, and each engine process
+  refuses to finish in an environment that differs from its lock. A third
+  check would guard only an image changed after it was built; without it
+  such a change costs one attempt.
 
 Not done, and due before a release record is published:
 
@@ -358,8 +393,7 @@ Not done, and due before a release record is published:
 - A graded replay of a sweep record. It is replayed by its hashes only, so
   on another CPU a difference in the last digit cannot be told from a real
   one.
-- A review of the two ledgr rows added on 2026-12-22 (v0.2.2 and the sweep)
-  and of the table of what each workflow leaves after a run.
+- A review of the fixes to round 6.
 - A check in CI of every manifest and input note in the repository, beyond
   the two records it replays.
 - ledgr's accepted peer design still asks for counterbalanced engine order,

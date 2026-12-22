@@ -47,7 +47,14 @@ def run(prepared, trace=False):
     fills["fee"] = 0.0  # Native commission function is identically zero.
     equity = pd.DataFrame(dict(ts_utc=native.values.index, cash=native.cash.values, equity=native.values.values))
     equity = equity[equity.ts_utc.isin(prepared.index)]
-    holdings = native.positions.reindex(index=prepared.index, columns=prepared.columns).fillna(0)
+    # bt's position table has a row per date and a column per security it holds
+    # a record for. It must cover every pulse and have no missing quantity; only
+    # a security without a column is taken as never held. Changed 2026-12-22
+    # after review: a missing quantity would have been read as flat.
+    positions = native.positions
+    if positions.isna().any().any() or not prepared.index.isin(positions.index).all():
+        raise ValueError("bt's position table lacks a pulse or has a missing quantity")
+    holdings = positions.reindex(index=prepared.index, columns=prepared.columns, fill_value=0)
     holdings.index.name="ts_utc"
     # Backtest deep-copies the strategy/Algo; inspect the actually executed native copy.
     executed = native.stack.algos[0]
