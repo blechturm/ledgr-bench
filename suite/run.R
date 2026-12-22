@@ -45,7 +45,7 @@ for (arm in c("cold","warm")) {
       if(engine=="ledgr") suite_run(prepared,trace=identical(dense_arg("trace"),"true"),workflow=workflow,run_id=run_label) else
       suite_run(prepared,trace=identical(dense_arg("trace"),"true"))
     if(engine=="ledgr") {
-      if(workflow=="durable") stopifnot(result$identity$state_rows==nrow(result$equity)) else
+      if(workflow=="durable") stopifnot(result$identity$pulse_count==nrow(result$equity)) else
         stopifnot(result$identity$t_engine>0,result$identity$returned_pulses==nrow(result$equity))
       if(result$identity$run_id %in% seen) stop("Completed-run reuse detected")
       seen <- c(seen,result$identity$run_id)

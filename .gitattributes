@@ -1,0 +1,6 @@
+# Input files are hashed byte for byte: never convert their line endings.
+inputs/* -text
+# Files read inside the Linux image.
+docker/* text eol=lf
+*.sh text eol=lf
+*.rds binary

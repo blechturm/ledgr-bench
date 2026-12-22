@@ -1,73 +1,113 @@
-# Installed public ledgr; no internal handler API or alternative reconstruction.
-source(file.path(here,"../dense/recipes.R"))
-suite_prepare <- function(csv_path,out) {
-  ledgr_snapshot_from_csv(csv_path,db_path=file.path(out,"snapshot.duckdb"),
-    snapshot_id="suite_transition",price_basis="split_adjusted")
+# ledgr through its installed public API only: exported functions and the
+# result tables of ledgr_results(). No store tables are queried and no
+# internal context accessor is used. Durable ledgr_run() is the only workflow.
+
+# SMA5/SMA10 transition rule. The first usable pair seeds state without
+# trading; later usable transitions trade; unknown scores hold.
+suite_strategy <- function(ctx, params) {
+  fast <- ctx$fast
+  slow <- ctx$slow
+  usable <- is.finite(fast) & is.finite(slow)
+  above <- usable & fast > slow
+  enter <- ctx$state$usable & usable & above & !ctx$state$above
+  exit <- ctx$state$usable & usable & !above & ctx$state$above
+  targets <- ctx$hold()
+  targets[enter] <- 1
+  targets[exit] <- 0
+  ledgr_strategy_result(targets, above = above, usable = usable)
 }
-suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable",run_id=NULL) {
-  strategy <- dense_transition
-  if(trace) body(strategy) <- substitute({
-    result <- BODY
-    result$state_update$targets <- as.list(result$targets)
-    result$state_update$fast <- lapply(stats::setNames(ctx$vec$feature("fast"),ctx$universe),function(x) if(is.na(x)) NULL else x)
-    result$state_update$slow <- lapply(stats::setNames(ctx$vec$feature("slow"),ctx$universe),function(x) if(is.na(x)) NULL else x)
-    result
-  },list(BODY=body(dense_transition)))
-  exp <- ledgr_experiment(prepared,strategy,features=ledgr_feature_map(
-    fast=ledgr_ind_ttr("SMA",input="close",id="fast",n=5L),
-    slow=ledgr_ind_ttr("SMA",input="close",id="slow",n=10L)),
-    opening=ledgr_opening(cash=opening_cash),cost_model=ledgr_cost_zero(),risk_chain=ledgr_risk_none())
-  if(workflow!="durable") {
-    candidate <- suppressWarnings(ledgr_sweep(exp,do.call(ledgr_grid_named,stats::setNames(list(list()),run_id)),
-      retain=ledgr_sweep_retention(returns="completed",trades="closed"),workers=1L,
-      seed=20260530L,stop_on_error=TRUE,
-      compiled_accounting_model=if(workflow=="spot_fifo") "spot_fifo" else NULL))
-    stopifnot(nrow(candidate)==1L,candidate$status=="DONE")
-    returns <- as.data.frame(ledgr_sweep_returns(candidate))
-    trades <- as.data.frame(ledgr_sweep_trades(candidate))
-    return(list(equity=returns[c("ts_utc","equity")],
-      closed_trades=trades[c("close_ts_utc","realized_pnl")],
-      identity=data.frame(run_id=candidate$candidate_id,returned_pulses=nrow(returns),
-        execution_seed=candidate$execution_seed,t_engine=candidate$t_engine)))
+
+suite_features <- function() ledgr_feature_map(
+  fast = ledgr_ind_ttr("SMA", input = "close", id = "fast", n = 5L),
+  slow = ledgr_ind_ttr("SMA", input = "close", id = "slow", n = 10L))
+
+suite_state <- function() list(above = FALSE, usable = FALSE)
+
+suite_prepare <- function(csv_path, out) {
+  snapshot <- ledgr_snapshot_from_csv(csv_path, db_path = file.path(out, "snapshot.duckdb"),
+    snapshot_id = "suite_transition", price_basis = "split_adjusted")
+  # The universe, for the per-pulse holdings projection below.
+  ids <- unique(utils::read.csv(csv_path, colClasses = c("NULL", "character", rep("NULL", 5L)))[[1L]])
+  list(snapshot = snapshot, ids = sort(ids, method = "radix"))
+}
+
+# Per-pulse quantities as a keyed projection of ledgr's own fills onto its own
+# equity pulses. ledgr has no per-pulse holdings table; nothing is simulated.
+suite_holdings <- function(fills, times, ids) {
+  pulse <- match(as.numeric(fills$ts_utc), as.numeric(times))
+  column <- match(fills$instrument_id, ids)
+  stopifnot(!anyNA(pulse), !anyNA(column))
+  change <- matrix(0, length(times), length(ids))
+  if (nrow(fills)) {
+    cell <- (column - 1L) * length(times) + pulse
+    total <- rowsum(fills$qty, cell)
+    change[as.integer(rownames(total))] <- total[, 1L]
   }
-  bt <- suppressWarnings(ledgr_run(exp,run_id=run_id,seed=20260530L))
-  on.exit(close(bt),add=TRUE)
-  f <- as.data.frame(ledgr_results(bt,"fills"))
-  equity <- as.data.frame(ledgr_results(bt,"equity"))
-  con <- ledgr_db_init(bt$db_path)
-  on.exit(DBI::dbDisconnect(con,shutdown=TRUE),add=TRUE)
-  fills <- data.frame(ts_utc=as.POSIXct(f$ts_utc,tz="UTC"),instrument_id=f$instrument_id,
-    qty=ifelse(f$side=="BUY",f$qty,-f$qty),price=f$price,fee=f$fee,
-    recording_pulse=f$recording_pulse_ts_utc)
-  equity$ts_utc <- as.POSIXct(equity$ts_utc,tz="UTC")
-  # Required per-pulse quantities are a native-ledger projection, not a fill/accounting engine.
-  holdings <- DBI::dbGetQuery(con,paste(
-    "WITH movement AS (SELECT ts_utc,instrument_id,",
-    "SUM(CASE WHEN side='BUY' THEN qty ELSE -qty END) OVER",
-    "(PARTITION BY instrument_id ORDER BY ts_utc,event_seq) AS qty",
-    "FROM ledger_events WHERE run_id=? AND event_type='FILL')",
-    "SELECT a.ts_utc,a.instrument_id,COALESCE(m.qty,0) AS qty",
-    "FROM snapshot_bars a ASOF LEFT JOIN movement m",
-    "ON a.instrument_id=m.instrument_id AND a.ts_utc>=m.ts_utc",
-    "ORDER BY a.ts_utc,a.instrument_id"),params=list(bt$run_id))
-  list(fills=fills,equity=equity[c("ts_utc","cash","equity")],holdings=holdings,
-    closed_trades=data.frame(close_ts_utc=f$ts_utc[f$action=="CLOSE"],realized_pnl=f$realized_pnl[f$action=="CLOSE"]),
-    state=if(trace) DBI::dbGetQuery(con,"SELECT ts_utc,state_json FROM strategy_state WHERE run_id=? ORDER BY ts_utc",params=list(bt$run_id)),identity=data.frame(
-      run_id=bt$run_id,
-      state_rows=DBI::dbGetQuery(con,"SELECT COUNT(*) AS n FROM strategy_state WHERE run_id=?",params=list(bt$run_id))$n,
-      snapshot_hash=ledgr_snapshot_info(prepared)$snapshot_hash,
-      duckdb_threads=DBI::dbGetQuery(con,"SELECT current_setting('threads') AS n")$n,
-      config_hash=DBI::dbGetQuery(con,"SELECT config_hash FROM runs WHERE run_id=?",params=list(bt$run_id))$config_hash))
+  held <- apply(change, 2L, cumsum)
+  dim(held) <- dim(change)
+  data.frame(ts_utc = rep(times, each = length(ids)), instrument_id = rep(ids, length(times)),
+    qty = as.numeric(t(held)))
+}
+
+# Qualification evidence, never timed: ledgr's recorded decision targets and
+# its feature values at every pulse, read through public inspection.
+suite_trace <- function(prepared, bt, holdings, opening_cash) {
+  d <- as.data.frame(ledgr_results(bt, "diagnostics"))
+  d <- d[d$stage == "decision", c("ts_utc", "instrument_id", "target", "position_before")]
+  times <- sort(unique(d$ts_utc))
+  key <- function(x) paste(format(x$ts_utc, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), x$instrument_id)
+  at <- match(key(holdings), key(d))
+  stopifnot(nrow(d) == nrow(holdings), !anyNA(at),
+    identical(as.numeric(d$position_before[at]), holdings$qty))
+  scores <- do.call(rbind, lapply(seq_along(times), function(i) {
+    pulse <- ledgr_pulse_snapshot(prepared$snapshot, universe = prepared$ids, ts_utc = times[i],
+      features = suite_features(), cash = opening_cash, asset_state = suite_state())
+    data.frame(ts_utc = times[i], instrument_id = prepared$ids,
+      fast = as.numeric(pulse$fast[prepared$ids]), slow = as.numeric(pulse$slow[prepared$ids]))
+  }))
+  scores$target <- as.numeric(d$target[match(key(scores), key(d))])
+  stopifnot(!anyNA(scores$target))
+  scores
+}
+
+suite_run <- function(prepared, trace = FALSE, opening_cash = 1e7, workflow = "durable", run_id = NULL) {
+  stopifnot(identical(workflow, "durable"))
+  exp <- ledgr_experiment(prepared$snapshot, suite_strategy, features = suite_features(),
+    asset_state = suite_state(), opening = ledgr_opening(cash = opening_cash),
+    cost_model = ledgr_cost_zero(), risk_chain = ledgr_risk_none())
+  conditions <- character()
+  bt <- withCallingHandlers(ledgr_run(exp, run_id = run_id, seed = 20260530L),
+    warning = function(w) {
+      conditions <<- c(conditions, paste(class(w)[1L], conditionMessage(w)))
+      invokeRestart("muffleWarning")
+    })
+  on.exit(close(bt), add = TRUE)
+  f <- as.data.frame(ledgr_results(bt, "fills"))
+  equity <- as.data.frame(ledgr_results(bt, "equity"))
+  fills <- data.frame(ts_utc = f$ts_utc, instrument_id = f$instrument_id,
+    qty = ifelse(f$side == "BUY", f$qty, -f$qty), price = f$price, fee = f$fee,
+    recording_pulse = f$recording_pulse_ts_utc)
+  holdings <- suite_holdings(fills, equity$ts_utc, prepared$ids)
+  info <- ledgr_run_info(prepared$snapshot, bt$run_id)
+  list(fills = fills, equity = equity[c("ts_utc", "cash", "equity")], holdings = holdings,
+    closed_trades = data.frame(close_ts_utc = f$ts_utc[f$action == "CLOSE"],
+      realized_pnl = f$realized_pnl[f$action == "CLOSE"]),
+    scores = if (trace) suite_trace(prepared, bt, holdings, opening_cash),
+    conditions = conditions,
+    identity = data.frame(run_id = bt$run_id, status = info$status,
+      pulse_count = info$pulse_count, snapshot_hash = info$snapshot_hash,
+      config_hash = info$config_hash, ledgr_version = info$ledgr_version))
 }
 
 # Full recovery is an untimed correctness check, after both native arms finish.
-suite_validate_terminal <- function(prepared,native) {
-  clone <- tempfile("recovery_check_",tmpdir=dirname(prepared$db_path),fileext=".duckdb")
-  stopifnot(file.copy(prepared$db_path,clone))
+suite_validate_terminal <- function(prepared, native) {
+  db <- prepared$snapshot$db_path
+  clone <- tempfile("recovery_check_", tmpdir = dirname(db), fileext = ".duckdb")
+  stopifnot(file.copy(db, clone))
   con <- ledgr_db_init(clone)
-  on.exit({DBI::dbDisconnect(con,shutdown=TRUE); unlink(clone)},add=TRUE)
-  rebuilt <- ledgr_state_reconstruct(native$identity$run_id,con)$positions
-  last <- tail(native$holdings,length(unique(native$holdings$instrument_id)))
-  qty <- last$qty[match(rebuilt$instrument_id,last$instrument_id)]
-  stopifnot(identical(as.numeric(qty),as.numeric(rebuilt$qty)))
+  on.exit({DBI::dbDisconnect(con, shutdown = TRUE); unlink(clone)}, add = TRUE)
+  rebuilt <- ledgr_state_reconstruct(native$identity$run_id, con)$positions
+  last <- tail(native$holdings, length(prepared$ids))
+  qty <- last$qty[match(rebuilt$instrument_id, last$instrument_id)]
+  stopifnot(identical(as.numeric(qty), as.numeric(rebuilt$qty)))
 }

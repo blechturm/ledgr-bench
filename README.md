@@ -27,14 +27,37 @@ The other peers in the accepted design (quantstrat, backtrader, bt,
 zipline-reloaded, PyBroker), the remaining lanes and the report follow
 ledgr v0.3.0.
 
+## Run it
+
+Everything runs inside one container image, so the only requirement is
+Docker. Build the image from this folder, then qualify ledgr at any tag,
+branch or commit against PMwR:
+
+```
+docker build -t ledgr-bench docker
+docker run --rm -v "$PWD:/bench" ledgr-bench \
+  Rscript /bench/bench.R qualify --ledgr=release/v0.3.0 --workload=12x90
+```
+
+The run resolves the name to a commit, builds that ledgr inside the
+container, runs both engines on the committed input file, and writes a
+record under `records/`. Qualification checks agreement and never times.
+[DESIGN.md](DESIGN.md) states what a record promises and
+[suite/plan_pmwr_slice.md](suite/plan_pmwr_slice.md) is the plan the runs
+follow. Timed runs and replaying a record from its manifest are not built
+yet.
+
 ## What is here
 
 This repository starts from the history of `dev/bench/peer_benchmark` in
 the ledgr repository (99 commits, 2026-05-31 to 2026-12-20). Paths and
 commands in that history are relative to the ledgr package root.
 
-- `suite/`: the fresh peer harness and its protocol. Being ported to the
-  current public ledgr API.
+- `bench.R`: the entry point.
+- `docker/`: the image recipe and the lock file of every package in it.
+- `inputs/`: the input files, their hashes and how each was made.
+- `suite/`: the harness. The ledgr and PMwR path runs on the current public
+  ledgr API; the other peers' adapters are still the October ones.
 - `records/` and `reports/`: historical records and rendered reports,
   measured on earlier ledgr builds. They do not qualify current ledgr.
 - `dense/`: a historical copy. ledgr's dense oracle is owned and maintained

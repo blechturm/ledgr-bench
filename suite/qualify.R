@@ -1,0 +1,44 @@
+# Qualify one ledgr/PMwR pair on one workload from their native captures.
+# Checks each engine's lifecycle, then labels the pair. Never times.
+file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L])
+here <- dirname(normalizePath(file, winslash = "/"))
+source(file.path(here, "../dense/native.R"))
+source(file.path(here, "records.R"), chdir = TRUE)
+out <- dense_arg("out")
+shape <- dense_arg("shape")
+stopifnot(dir.exists(out))
+bars <- read.csv(dense_arg("input"))
+directories <- c(ledgr = dense_arg("ledgr"), pmwr = dense_arg("pmwr"))
+native <- list()
+controls <- list()
+for (engine in names(directories)) {
+  cold <- suite_read(directories[[engine]], "cold", engine)
+  warm <- suite_read(directories[[engine]], "warm", engine)
+  fields <- intersect(c("fills", "equity", "holdings", "scores", "intent"),
+    names(cold)[!vapply(cold, is.null, logical(1L))])
+  # A second, independent run in the same process must reproduce the first.
+  diff <- dense_diff(cold[fields], warm[fields], engine)
+  write.csv(diff, file.path(out, paste0(engine, "_cold_warm_diff.csv")), row.names = FALSE)
+  control <- suite_control(cold, bars, engine)
+  stopifnot(nrow(diff) == 0L, identical(control, suite_control(warm, bars, engine)))
+  # The checks must be able to fail: one changed fill, equity untouched.
+  bad <- cold
+  bad$fills$qty[1L] <- bad$fills$qty[1L] + 1
+  gut <- dense_diff(cold[fields], bad[fields], engine)
+  stopifnot(identical(cold$equity, bad$equity), nrow(gut) > 0L,
+    !identical(control, suite_control(bad, bars, engine)))
+  write.csv(gut, file.path(out, paste0(engine, "_changed_fill_check.csv")), row.names = FALSE)
+  native[[engine]] <- cold
+  controls[[engine]] <- data.frame(shape = shape, engine = engine, fills = nrow(cold$fills),
+    pulses = nrow(cold$equity), final_cash = tail(cold$equity$cash, 1L),
+    final_equity = tail(cold$equity$equity, 1L), control = control)
+}
+comparison <- data.frame(shape = shape, reference = "ledgr", engine = "pmwr",
+  suite_compare(native$ledgr, native$pmwr, bars, "pmwr"))
+comparison$ratio_admissible <- comparison$agreement == "same trades and balances"
+controls <- do.call(rbind, controls)
+controls$final_cash <- sprintf("%.17g", controls$final_cash)
+controls$final_equity <- sprintf("%.17g", controls$final_equity)
+write.csv(controls, file.path(out, "controls.csv"), row.names = FALSE)
+write.csv(comparison, file.path(out, "comparison.csv"), row.names = FALSE)
+cat("QUALIFIED ", shape, ": ", comparison$agreement, " (", comparison$reason, ")\n", sep = "")
