@@ -1,0 +1,24 @@
+[
+  {
+    "id": "500x1260_bt_qualify",
+    "engine": "bt",
+    "workload": "500x1260",
+    "mode": "qualify",
+    "payload": "55a8ee59b0766e54dad02150e07f3ee5cb80017b44b6e188d6bb372e4603bb7b",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 18,
+    "command": "python '/bench/suite/python/run.py' --engine=bt --input='/bench/inputs/500x1260.csv' --out='/tmp/RtmpGT5VcX/qualify_110eb624/bt' --workflow=durable --iterations=1 --trace=true --launch=1797972757.898178"
+  },
+  {
+    "id": "500x1260_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "500x1260",
+    "mode": "qualify",
+    "payload": "45436a9e368db8672948704a7e511e5e665b20996a07e2ef6fcb125607e8c141",
+    "status": "reused",
+    "computed_for": "20261222-rows-pmwr-500x1260-1",
+    "computed_utc": "2026-12-22T20:36:26Z"
+  }
+]

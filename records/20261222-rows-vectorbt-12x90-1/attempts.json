@@ -1,0 +1,24 @@
+[
+  {
+    "id": "12x90_vectorbt_qualify",
+    "engine": "vectorbt",
+    "workload": "12x90",
+    "mode": "qualify",
+    "payload": "8f8602b324eee976474d89cc9ddf671a1cdcfc3729e22b64e82cd2cf9bef7c1c",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 18,
+    "command": "python '/bench/suite/python/run.py' --engine=vectorbt --input='/bench/inputs/12x90.csv' --out='/tmp/RtmpwI6pyp/qualify_125825e04/vectorbt' --workflow=durable --iterations=1 --trace=true --launch=1797970028.095171"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "payload": "0f05d496fa6bf64e5de3aa84887f72b5ec0f0fa8e79290f2bcbf310274e99e78",
+    "status": "reused",
+    "computed_for": "20261222-rows-pmwr-12x90-1",
+    "computed_utc": "2026-12-22T20:06:45Z"
+  }
+]

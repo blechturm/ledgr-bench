@@ -1,0 +1,24 @@
+[
+  {
+    "id": "1166x252_quantstrat_qualify",
+    "engine": "quantstrat",
+    "workload": "1166x252",
+    "mode": "qualify",
+    "payload": "14322efdc566251e5565c5044d2b9d917aaf8056521b0b25f84e629150e6d0bf",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 394,
+    "command": "Rscript --vanilla '/bench/suite/run.R' --engine=quantstrat --input='/bench/inputs/1166x252.csv' --out='/tmp/RtmpX2bGdy/qualify_11f404442/quantstrat' --workflow=durable --iterations=1 --trace=true --library='/usr/local/lib/R/site-library' --launch=1797970703.527009"
+  },
+  {
+    "id": "1166x252_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "1166x252",
+    "mode": "qualify",
+    "payload": "32e6db4645dc59c393fa6c95b2017516629a789a871a3389658f5be2a60d95f0",
+    "status": "reused",
+    "computed_for": "20261222-rows-pmwr-1166x252-1",
+    "computed_utc": "2026-12-22T20:18:11Z"
+  }
+]

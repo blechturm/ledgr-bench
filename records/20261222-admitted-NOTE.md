@@ -1,5 +1,9 @@
 # The qualification records of 2026-12-22 after the peer-admission review
 
+Not current. The `20261222-rows-*` records replace these; see
+`20261222-rows-NOTE.md`. They were made at harness commit `4931bda`, after
+two ledgr rows and the workload 500x1260 were added.
+
 The forty folders `20261222-admitted-<peer>-<workload>-1` are the untimed
 qualification of ledgr `f40f158e` against each of eight peers on five
 workloads, at harness commit `6d4dd65`, in the image built from `docker/`

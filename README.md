@@ -24,12 +24,13 @@ less than a run. [suite/plan.md](suite/plan.md) gives the versions and
 workflows.
 
 What exists so far is agreement, not speed.
-[records/20261222-admitted-NOTE.md](records/20261222-admitted-NOTE.md) has
-the table: on every workload PMwR, quantstrat, backtrader, vectorbt and
-ml4t-backtest make the same executable decisions and the same trades at the
-same prices as ledgr, and hold the same positions and balances within the
-plan's bounds. PyBroker and bt agree on decisions only, and zipline does
-not agree; the note says why. No timing is published yet.
+[records/20261222-rows-NOTE.md](records/20261222-rows-NOTE.md) has
+the table: on every workload PMwR, quantstrat, backtrader, vectorbt,
+ml4t-backtest and ledgr v0.2.2 make the same executable decisions and the
+same trades at the same prices as ledgr, and hold the same positions and
+balances within the plan's bounds. PyBroker and bt agree on decisions only,
+and zipline does not agree; the note says why. The sweep keeps only equity
+and closed trades, and both match the run's. No timing is published yet.
 
 The comparison with PMwR began as recorded evidence for ledgr v0.3.0; see
 ledgr's
@@ -60,11 +61,11 @@ To replay a committed record:
 
 ```
 docker run --rm -v "$PWD:/bench:ro" ledgr-bench \
-  Rscript /bench/bench.R reproduce --record=/bench/records/20261222-admitted-pmwr-12x90-1
+  Rscript /bench/bench.R reproduce --record=/bench/records/20261222-rows-pmwr-12x90-1
 ```
 
 The replay needs the image the record was made in, which is the image this
-commit builds for the `20261222-admitted-*` records. It fetches the harness
+commit builds for the `20261222-rows-*` records. It fetches the harness
 and ledgr at the commits the record's manifest names, checks the harness
 files against the hashes in the manifest, runs both engines again and
 compares the outputs with the record. On the CPU the record names they must be identical; on another CPU
@@ -95,9 +96,11 @@ commands in that history are relative to the ledgr package root.
   new, and four that were corrected after review; the plan states each
   correction. The other October scripts in `suite/` and `dense/` are
   history and are not used by `bench.R`.
-- `records/`: the folders named `20261222-admitted-*` are the current
-  qualifications, made in the image this commit builds. `20261222-peers-*`
-  are the same qualifications before four adapters were corrected.
+- `records/`: the folders named `20261222-rows-*` are the current
+  qualifications, made in the image this commit builds.
+  `20261222-admitted-*` are the eight peers on five workloads before the two
+  ledgr rows and 500x1260 were added, and `20261222-peers-*` the same before
+  four adapters were corrected.
   `20261222-pmwr131-*` and `20261222-pmwr-*` are earlier ones against PMwR
   1.3-1 and 1.3-0, each in the image of its time. Everything older, and
   `reports/`, was measured in October on earlier ledgr builds and is

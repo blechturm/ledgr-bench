@@ -21,17 +21,17 @@ jobs:
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench
           Rscript /bench/bench.R reproduce
-          --record=/bench/records/20261222-admitted-pmwr-12x90-1
+          --record=/bench/records/20261222-rows-pmwr-12x90-1
       - name: Replay a committed record of a Python peer
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench
           Rscript /bench/bench.R reproduce
-          --record=/bench/records/20261222-admitted-backtrader-12x90-1
+          --record=/bench/records/20261222-rows-backtrader-12x90-1
       - name: Make a large input again and replay its record
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench
           Rscript /bench/bench.R reproduce
-          --record=/bench/records/20261222-admitted-pmwr-10x7200-1
+          --record=/bench/records/20261222-rows-pmwr-10x7200-1
       - name: Qualify with the current harness
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench

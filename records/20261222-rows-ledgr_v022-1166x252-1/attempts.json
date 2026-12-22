@@ -1,0 +1,24 @@
+[
+  {
+    "id": "1166x252_ledgr_v022_qualify",
+    "engine": "ledgr_v022",
+    "workload": "1166x252",
+    "mode": "qualify",
+    "payload": "ce8c6df2eed459dd73f96b3c84ebcd1645b2137fefa0489fffde9679c415603c",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 172,
+    "command": "Rscript --vanilla '/bench/suite/run.R' --engine=ledgr_v022 --input='/bench/inputs/1166x252.csv' --out='/tmp/Rtmp1foMzK/qualify_17ce706a1/ledgr_v022' --workflow=durable --iterations=1 --trace=true --library='/cache/lib/7539be452ad15f5ee39e408d14c25f83aa58389b-1fbde1937649' --launch=1797971362.313083"
+  },
+  {
+    "id": "1166x252_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "1166x252",
+    "mode": "qualify",
+    "payload": "32e6db4645dc59c393fa6c95b2017516629a789a871a3389658f5be2a60d95f0",
+    "status": "reused",
+    "computed_for": "20261222-rows-pmwr-1166x252-1",
+    "computed_utc": "2026-12-22T20:18:11Z"
+  }
+]

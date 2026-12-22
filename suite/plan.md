@@ -406,3 +406,7 @@ its own host, and keeps the result in its record.
 - ledgr has no public bulk reader of feature values per pulse.
 - The October adapter read the retired `ctx$vec` accessor and queried store
   tables directly; both are replaced by public surfaces.
+- A sweep candidate keeps equity and closed trades. ledgr has no public way
+  to keep a candidate's fills, cash or holdings in memory, so the sweep row
+  cannot be checked on trades and balances and has no ratio. Added
+  2026-12-22 with the sweep row.

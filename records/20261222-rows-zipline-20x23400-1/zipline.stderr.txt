@@ -1,0 +1,10 @@
+/opt/ledgr-bench/py/zipline/lib/python3.12/site-packages/zipline/assets/asset_writer.py:321: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  mappings.groupby(["symbol", "country_code"], group_keys=False).apply(
+/opt/ledgr-bench/py/zipline/lib/python3.12/site-packages/zipline/data/bcolz_minute_bars.py:969: FutureWarning: Series.__getitem__ treating keys as positions is deprecated. In a future version, integer keys will always be treated as labels (consistent with DataFrame behavior). To access a value by position, use `ser.iloc[pos]`
+  early_opens = self._market_opens[early_indices]
+/opt/ledgr-bench/py/zipline/lib/python3.12/site-packages/zipline/data/bcolz_minute_bars.py:970: FutureWarning: Series.__getitem__ treating keys as positions is deprecated. In a future version, integer keys will always be treated as labels (consistent with DataFrame behavior). To access a value by position, use `ser.iloc[pos]`
+  early_closes = self._market_closes[early_indices]
+/opt/ledgr-bench/py/zipline/lib/python3.12/site-packages/zipline/data/bcolz_minute_bars.py:969: FutureWarning: Series.__getitem__ treating keys as positions is deprecated. In a future version, integer keys will always be treated as labels (consistent with DataFrame behavior). To access a value by position, use `ser.iloc[pos]`
+  early_opens = self._market_opens[early_indices]
+/opt/ledgr-bench/py/zipline/lib/python3.12/site-packages/zipline/data/bcolz_minute_bars.py:970: FutureWarning: Series.__getitem__ treating keys as positions is deprecated. In a future version, integer keys will always be treated as labels (consistent with DataFrame behavior). To access a value by position, use `ser.iloc[pos]`
+  early_closes = self._market_closes[early_indices]

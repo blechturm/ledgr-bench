@@ -1,0 +1,1 @@
+QUALIFIED 20x23400: classified residual (Native score precision exceeds the fixed bound)

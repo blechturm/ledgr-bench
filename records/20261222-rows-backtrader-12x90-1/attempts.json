@@ -1,0 +1,24 @@
+[
+  {
+    "id": "12x90_backtrader_qualify",
+    "engine": "backtrader",
+    "workload": "12x90",
+    "mode": "qualify",
+    "payload": "237023f9e7d6decbc9f26a29d9c25d4ee521e572c8b7611680686751493c780e",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 1,
+    "command": "python '/bench/suite/python/run.py' --engine=backtrader --input='/bench/inputs/12x90.csv' --out='/tmp/RtmpHIaXsK/qualify_15ff75a91/backtrader' --workflow=durable --iterations=1 --trace=true --launch=1797970012.587154"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "payload": "0f05d496fa6bf64e5de3aa84887f72b5ec0f0fa8e79290f2bcbf310274e99e78",
+    "status": "reused",
+    "computed_for": "20261222-rows-pmwr-12x90-1",
+    "computed_utc": "2026-12-22T20:06:45Z"
+  }
+]
