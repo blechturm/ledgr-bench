@@ -192,6 +192,32 @@ historical.
 The report reads one named record, offline. A report on an incomplete study
 says preliminary and keeps missing and non-equivalent rows visible.
 
+## Release runs and development runs
+
+Agreed with the maintainer on 2026-12-22. The same tool serves both; the
+rules keep them apart.
+
+- **Release run.** One per ledgr release, on the final release commit, in a
+  reserved window. It is declared before it starts and its record is
+  committed whatever it shows, failed and censored attempts included. It is
+  not a release gate.
+- **Development run.** Any ledgr commit, including one that is not public,
+  whenever the machine allows, on one workload or several. It stores nothing
+  for reuse, and its record stays in a local folder outside this repository.
+- **No promotion.** A development run never becomes a published result.
+- **The published series is the release runs only**, one point per release.
+  Each point pairs ledgr with a peer timed under the same host identity.
+- **The first point stays clean.** Until the v0.3.0 release run is done,
+  there is no development timing of the four slice workloads.
+- A page that presents results is generated from named records and needs
+  the maintainer's acceptance. It says that ledgr is developed against these
+  workloads and the peers are not.
+
+Discussed and not built: skipping the agreement check when ledgr's results
+are byte-identical to the last release's; ad-hoc shapes for development
+runs; an availability-aware workload, to be designed with the full peer
+study; rebuilding the reuse store from committed records.
+
 ## Rules for working here
 
 1. Before any comparative run, timed or not, commit the plan: workloads,
