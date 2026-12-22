@@ -1,6 +1,8 @@
-# Linux resident memory of this process, read from the kernel.
-# rss_kb is resident memory now. peak_kb is the kernel's own high-water mark
-# since the last memory_reset(), so a phase's peak is exact, not a sample.
+# Memory of this process as the Linux kernel reports it.
+# rss_kb is resident memory now (VmRSS). peak_kb is the kernel's high-water
+# mark (VmHWM) since the last memory_reset(). They are the kernel's accounting
+# figures, which it updates lazily and marks as approximate; they are not a
+# sample, and not an exact count of pages.
 # children counts live child processes: an engine that starts one has memory
 # this reading does not cover.
 memory_read <- function() {
@@ -14,5 +16,7 @@ memory_read <- function() {
   }, "")
   list(rss_kb = kb("VmRSS"), peak_kb = kb("VmHWM"), children = sum(parents == pid, na.rm = TRUE))
 }
-# Start a new peak at the current resident memory.
-memory_reset <- function() if (file.exists("/proc/self/clear_refs")) writeLines("5", "/proc/self/clear_refs")
+# Start a new peak at the current resident memory. On Linux a kernel without
+# this interface stops the run: a silent no-op would report one phase's peak
+# as every later phase's.
+memory_reset <- function() if (file.exists("/proc/self/status")) writeLines("5", "/proc/self/clear_refs")

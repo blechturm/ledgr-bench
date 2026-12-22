@@ -2,15 +2,18 @@
 
 Status: accepted by the maintainer on 2026-12-22. Drafted by Claude; Codex
 reviewed it twice, and round 2 returned PASS_AFTER_PATCHES with its three
-patches applied. "Compute once" was added afterwards and is not yet
-reviewed. Build steps 1 and 2 are done for 12x90. Of step 3, the four
-workloads are qualified on ledgr `a25ec6f2` and the memory reading is
-qualified. Of step 4, the timing command is built and rehearsed on 12x90
-only; no timed record exists.
+patches applied. Everything added afterwards, and the code, went through a
+third Codex review on 2026-12-22 (CHANGES_REQUIRED, 17 findings); the fixes
+are in and listed under "Open after the round 3 review". Build steps 1 and 2
+are done for 12x90. Of step 3, the four workloads are qualified on ledgr
+`a25ec6f2` and the memory reading is qualified. Of step 4, the timing
+command is built; no release record exists.
 
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is
-chosen. Clock and comparison rules live in `suite/protocol.md`, not here.
+chosen. Clock and comparison rules live in the committed plan,
+`suite/plan_pmwr_slice.md`. `suite/protocol.md` is the October protocol and
+is history.
 
 ## What the repository promises
 
@@ -19,7 +22,10 @@ chosen. Clock and comparison rules live in `suite/protocol.md`, not here.
    gives the same decisions, fills, cash, holdings and equity for each
    engine. The record names the CPU and its features so a replay knows
    whether this promise applies. Replay checks it; a difference is kept as a
-   failure, never explained away.
+   failure, never explained away. Decisions are checked as far as an
+   engine's outputs state them: every decision that could be executed, and
+   averages at the pulses where they were read. A record made before
+   2026-12-22 carries a hash of results only, so its replay proves results.
 2. **Elsewhere, results agree within the protocol's bounds.** On another
    CPU, even in the same image, decisions must match exactly and
    floating-point values must stay inside the bounds the protocol declares.
@@ -32,14 +38,15 @@ chosen. Clock and comparison rules live in `suite/protocol.md`, not here.
 ## One entry point
 
 ```
-bench setup     --ledgr <tag|branch|commit>
-bench qualify   --ledgr <ref> --engines ledgr,pmwr --workload 12x90
-bench measure   --ledgr <ref> --engines ledgr,pmwr --workload <name>
-bench reproduce records/<id>
+Rscript bench.R qualify   --ledgr=<tag|branch|commit> --workload=<name>
+Rscript bench.R measure   --ledgr=<ref> --workload=<name,name> --run=release|development [--engines=pmwr,ledgr]
+Rscript bench.R reproduce --record=records/<id>
+Rscript bench.R inputs    --ledgr=<ref> --workload=<name>
 ```
 
-`bench` is a thin wrapper over the existing suite scripts. It is not a
-general peer orchestrator.
+`bench.R` is a thin wrapper over the suite scripts. It is not a general peer
+orchestrator. There is no separate setup command: each command resolves and
+builds the ledgr it names. `qualify` always runs the pair.
 
 - `qualify` runs each engine's pinned native workflow, checks its lifecycle
   and labels the pair: same trades and balances, same decisions only, or a
@@ -57,17 +64,30 @@ again when nothing that decides it has changed.
 
 - Each engine's work on a workload has an identity: the engine and its exact
   version (a ledgr commit, a peer's package version), the image, the input
-  hash, the workload, the settings, the CPU, and the hashes of the files that
-  run that engine. An edit elsewhere in the repository does not change it.
+  hash, the workload, the options its process is launched with, the
+  settings, the CPU, and the hashes of the files that run that engine. An
+  edit elsewhere in the repository does not change it.
+- The image is named three ways, because a container cannot name itself: its
+  base image by digest, the hashes of its recipe and lock file, and the
+  identifier its launcher declares. Reuse across differently built images
+  needs all three to be equal.
 - Results made under an identity are stored under its hash and reused. A new
   ledgr commit therefore reruns ledgr only; the peers' stored results are
   compared with it. A record says for each engine whether its results were
   computed for it or reused, and from which record.
-- Timings follow the same rule, with the host added to the identity: CPU,
-  kernel, container engine version and the CPUs and memory given to the
-  container. A peer is timed once per identity in a reserved window. Its
-  cost: clocks shown side by side can come from different sessions, so each
+- Timings follow the same rule, with the host added to the identity: the
+  CPUs the process may use, the CPU and memory limits, the kernel, the
+  filesystem the engines write to, and the container engine, host power plan
+  and host storage its launcher declares. A release run refuses to start
+  without those declarations. A peer is timed once per identity. Its cost:
+  clocks shown side by side can come from different sessions, so each
   carries its date and host, and a changed host identity means timing again.
+- Stored timings are reused only if their files still hash as stored, they
+  cover all five processes, and they were admitted by the same checks and
+  against the same qualified results as today's.
+- A block of a release run that was started once is not timed again, whether
+  it finished, failed or was censored, unless the run states a correction,
+  which its record keeps.
 - `reproduce` is the exception. A replay is somebody checking, so it always
   computes again.
 
@@ -99,8 +119,9 @@ commit.
 - The record stores the name asked for and the hash. The hash is the
   identity; a replay uses the hash even if the name has moved.
 - ledgr is built without vignettes or manual and installed into a library
-  keyed by the commit and the image digest. It is never loaded from source.
-  The run checks that the loaded package comes from that library.
+  keyed by the commit and the image (its recipe, lock file and declared
+  identifier). It is never loaded from source. Every engine process checks
+  that the package it loaded comes from that library.
 - The source defaults to the public ledgr repository. A local clone supplies
   committed objects only; uncommitted edits can never be measured. A commit
   that is not public makes a record that is not a reference record.
@@ -130,10 +151,12 @@ commit.
   recipe, not recovered October files: ledgr's public simulator at a pinned
   commit, with the unchanged `suite/geometry.R`. The producing commit, image
   and arguments are recorded, and the resulting bytes are hashed.
-- The new files are validated for keys, dimensions, price ordering and
-  funding, including the plain 12x90 file. The two summary numbers per
-  dataset in `records/20261030-ws5-qualification/input_qualification.csv`
-  serve as a sanity check only; they cannot prove the files are the same.
+- The recipe checks finite positive prices and their ordering for every
+  file, and the funding bound for the three scaling files. Keys and
+  dimensions are checked by the engines' own runs, which must cover every
+  instrument at every pulse. The two summary numbers per dataset in
+  `records/20261030-ws5-qualification/input_qualification.csv` serve as a
+  sanity check only; they cannot prove the files are the same.
 - Every October comparison control is requalified on the new files. None is
   inherited.
 - No bench-owned generator.
@@ -160,10 +183,11 @@ resident memory is reported under its own name; it is not the Windows
 private-bytes figure in the October records.
 
 Changed 2026-12-22 while building it: there is no outside sampler. Each
-engine process reads the kernel's own peak for each phase, which is exact
-where a sampler gives a lower bound. The cost is coverage: an engine that
-starts child processes is not covered, so a run with a live child at a phase
-boundary is refused. The plan states the details.
+engine process reads the kernel's own peak for each phase. That figure
+cannot miss a short peak the way a sampler can, but it is the kernel's
+accounting, which the kernel documents as approximate. The cost is coverage:
+an engine that starts child processes is not covered, so a run with a live
+child at a phase boundary is refused. The plan states the details.
 
 ## Records
 
@@ -184,6 +208,15 @@ harness commit already fix is referenced, not repeated.
 
 `bench reproduce` reads only the manifest. It never resolves a tag or branch
 again, never falls back to a current default and never overwrites a record.
+The input recipe and, where the archived harness has one, the comparison
+come from the harness commit the record names, not from the current
+checkout.
+
+A timing record also keeps, for every process, its own clocks, phases,
+memory rows and run books, whatever its outcome, and for every workload the
+input hash, the qualified result and decision hashes and the full identity
+its timings were stored under. `reproduce` replays qualification records
+only; replaying a timing record as a procedure is not built.
 
 A reference record refuses to start from a harness tree with uncommitted
 changes. The October folders under `records/` have no manifest and are
@@ -205,10 +238,12 @@ rules keep them apart.
   whenever the machine allows, on one workload or several. It stores nothing
   for reuse, and its record stays in a local folder outside this repository.
 - **No promotion.** A development run never becomes a published result.
+  `measure` enforces the separation: a development run refuses a record
+  folder inside this repository and neither reads nor writes stored timings;
+  a release run refuses a ledgr commit that is not public, other limits than
+  the plan's, a missing host declaration, and the qualification-only 12x90.
 - **The published series is the release runs only**, one point per release.
   Each point pairs ledgr with a peer timed under the same host identity.
-- **The first point stays clean.** Until the v0.3.0 release run is done,
-  there is no development timing of the four slice workloads.
 - A page that presents results is generated from named records and needs
   the maintainer's acceptance. It says that ledgr is developed against these
   workloads and the peers are not.
@@ -217,6 +252,24 @@ Discussed and not built: skipping the agreement check when ledgr's results
 are byte-identical to the last release's; ad-hoc shapes for development
 runs; an availability-aware workload, to be designed with the full peer
 study; rebuilding the reuse store from committed records.
+
+## Open after the round 3 review
+
+The review text is not committed here. Fixed: evidence kept for every attempt; all checks before any timing; the
+record written whatever happens; the image, launch options, CPU set, limits
+and filesystem in the identities; nothing but the engine's runs inside a
+clock; the window budget enforced on a running attempt; release and
+development runs kept apart; proof that a timed process did the planned
+work; a loud failure when the memory peak cannot be reset; decisions in
+"exact"; replay from the archived harness; integrity checks on reuse.
+
+Not done, and due before a release record is published:
+
+- `reproduce` for a timing record.
+- A check in CI of every manifest and input note in the repository, beyond
+  the two records it replays.
+- ledgr's accepted peer design still asks for counterbalanced engine order,
+  an outside memory sampler with Windows metrics and a Windows host policy.
 
 ## Rules for working here
 

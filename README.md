@@ -62,10 +62,12 @@ record. On the CPU the record names they must be identical; on another CPU
 decisions, fills and holdings must be identical and prices and balances
 within the plan's bounds. CI does this on every push.
 
-Timed runs use `bench.R measure` with the same arguments and one or more
-workloads. It needs a stored qualification of the same engines, times each
-engine in five fresh processes, and refuses a run whose results differ from
-the qualified ones. No timed record exists yet.
+Timed runs use `bench.R measure` with the same arguments, one or more
+workloads and `--run=development --records=<a folder outside this one>`. It
+needs a stored qualification of the same engines, times each engine in five
+fresh processes, and refuses a process that did not do the planned work or
+whose results differ from the qualified ones. `--run=release` is for the one
+published run per ledgr release. No release record exists yet.
 
 ## What is here
 

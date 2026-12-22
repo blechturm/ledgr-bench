@@ -32,7 +32,14 @@ for (engine in names(directories)) {
   native[[engine]] <- cold
   controls[[engine]] <- data.frame(shape = shape, engine = engine, fills = nrow(cold$fills),
     pulses = nrow(cold$equity), final_cash = tail(cold$equity$cash, 1L),
-    final_equity = tail(cold$equity$equity, 1L), control = control)
+    final_equity = tail(cold$equity$equity, 1L), control = control,
+    decisions_control = suite_decision_control(cold))
+  # The decision hash must be able to fail too: one changed target or intent.
+  bad <- cold
+  if (!is.null(bad$scores$target)) bad$scores$target[1L] <- bad$scores$target[1L] + 1 else
+    bad$intent$target[1L] <- bad$intent$target[1L] + 1
+  stopifnot(!identical(suite_decision_control(bad), suite_decision_control(cold)),
+    identical(suite_control(bad, bars, engine), control))
 }
 comparison <- data.frame(shape = shape, reference = "ledgr", engine = "pmwr",
   suite_compare(native$ledgr, native$pmwr, bars, "pmwr"))

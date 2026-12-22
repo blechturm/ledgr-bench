@@ -76,6 +76,12 @@ compared at every pulse. Averages and targets are read in one run per
 engine process, the cold arm's last, not in every run. 12x90 has 90 pulses
 and is still compared in full; its two records stand.
 
+Correction, 2026-12-22, after the round 3 review, wording only: decisions
+are compared through the second-to-last pulse, as in October and in ledgr's
+accepted text. The last pulse's decision has no fill, and PMwR does not
+state it. "Same decisions" therefore means every decision that could be
+executed, not the last one.
+
 ## Bounds
 
 Fixed in `suite/records.R` (`suite_compare`), unchanged from October.
@@ -116,10 +122,18 @@ exactly. A deliberately changed fill must be detected.
 - Five fresh processes per engine and workload, each engine in its own
   block. An engine is timed once per identity (see "Compute once" in
   [DESIGN.md](../DESIGN.md)) and not again for a later ledgr commit.
-- Report median, minimum and maximum. Tracing and checks are outside clocks.
-  Clocks are read to one millisecond.
-- Every timed run must reproduce the qualified results exactly, by the hash
-  of its fills, balances and holdings, or the engine's block is invalid.
+- Report median, minimum and maximum. Clocks are read to one millisecond.
+- Between an arm's start and finish there is only the engine's runs with
+  their outputs in memory. Tracing, checks, lifecycle reads and every file
+  written are outside. Corrected 2026-12-22 after the round 3 review, before
+  any timed run of the slice: the October worker checked each run, read
+  ledgr's run record and wrote a progress line inside the clock. The cost is
+  that a censored 100-run arm no longer says how many runs it finished.
+- Order: workloads as listed above; within each, PMwR's five processes, then
+  ledgr's.
+- Every timed process must have done the planned work: the planned number of
+  fresh runs in each arm, each finished, none counted twice, and results that
+  hash to the qualified ones. Otherwise the engine's block is invalid.
 - ledgr keeps its default DuckDB threads; math libraries run single-threaded
   (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`);
   `TZ=UTC`. The CPUs and memory given to the container are recorded.
@@ -142,9 +156,10 @@ Completed 2026-12-22, before any timed record.
 
 Each engine process reads its own resident memory from the Linux kernel at
 every phase boundary (`suite/memory.R`): resident memory at the end of the
-phase, and the kernel's own peak since the phase began (`VmHWM`, reset at
-each boundary). The peak is the kernel's figure, not a sample. Reported per
-engine and workload as medians over the five runs:
+phase (`VmRSS`), and the kernel's peak since the phase began (`VmHWM`, reset
+at each boundary). These are the kernel's accounting figures, not samples;
+the kernel updates them lazily and documents them as approximate. Reported
+per engine and workload as medians over the five runs:
 
 - cold preparation: the peak during `preparation`;
 - cold execution: the peak during `cold`;
@@ -159,22 +174,29 @@ Every phase of every run is kept in the record. Limits of the reading:
 - It covers the engine process only. A run in which the engine has a live
   child process at a phase boundary is refused. A child that starts and ends
   inside one phase is not seen.
-- One reading takes about 0.14 ms. Four of them fall inside the cold clock
-  and none inside the warm clock.
+- Four readings fall inside the cold clock and none inside the warm clock.
+  One took about 0.14 ms in a container with no other process; it grows with
+  the number of processes visible to the engine.
+- A kernel that cannot reset the peak stops the run.
 
 `suite/memory_check.R` qualifies the reading: it must report a 400 MB vector
 as 390 to 420 MB, show that the old peak remains without a reset and is gone
-after one, and see a child process. First result:
-`records/20261222-memory-check/memory_check.csv`.
+after one, and see a child process. Every timing run executes it first, on
+its own host, and keeps the result in its record.
 
 ## Limits
 
 - 20 minutes per attempt. An attempt over the limit is stopped and kept as
   censored, and the rest of that engine's runs on that workload are kept as
-  unrun.
-- 180 minutes in total for the slice's timed runs.
+  unrun. Clocks of the runs that did finish are kept and never summarised.
+- 180 minutes in total for the slice's timed runs. An attempt gets its 20
+  minutes or what is left of the 180, whichever is less.
 - No retry for a better number, no outlier removal. Failed, censored and
-  unrun attempts stay in the record.
+  unrun attempts stay in the record. In a release run, a block that was
+  started once is not timed again without a stated correction.
+- Qualification is untimed and has its own limit: two hours per engine,
+  after which it has failed.
+- 12x90 is never timed in a release run.
 
 ## Findings for ledgr, from the port
 

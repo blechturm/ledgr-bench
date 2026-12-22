@@ -103,15 +103,18 @@ suite_run <- function(prepared, trace = FALSE, opening_cash = 1e7, workflow = "d
     qty = ifelse(f$side == "BUY", f$qty, -f$qty), price = f$price, fee = f$fee,
     recording_pulse = f$recording_pulse_ts_utc)
   holdings <- suite_holdings(fills, equity$ts_utc, prepared$ids)
-  info <- ledgr_run_info(prepared$snapshot, bt$run_id)
   list(fills = fills, equity = equity[c("ts_utc", "cash", "equity")], holdings = holdings,
     closed_trades = data.frame(close_ts_utc = f$ts_utc[f$action == "CLOSE"],
       realized_pnl = f$realized_pnl[f$action == "CLOSE"]),
     scores = if (trace) suite_trace(prepared, bt, holdings, opening_cash),
-    conditions = conditions,
-    identity = data.frame(run_id = bt$run_id, status = info$status,
-      pulse_count = info$pulse_count, snapshot_hash = info$snapshot_hash,
-      config_hash = info$config_hash, ledgr_version = info$ledgr_version))
+    conditions = conditions, run_id = bt$run_id)
+}
+
+# Lifecycle evidence for one finished run, read after the clocks stop.
+suite_identity <- function(prepared, run_id) {
+  info <- ledgr_run_info(prepared$snapshot, run_id)
+  data.frame(run_id = run_id, status = info$status, pulse_count = info$pulse_count,
+    snapshot_hash = info$snapshot_hash, config_hash = info$config_hash, ledgr_version = info$ledgr_version)
 }
 
 # Full recovery is an untimed correctness check, after both native arms finish.

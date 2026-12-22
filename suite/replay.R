@@ -30,8 +30,10 @@ suite_same_engine <- function(expected, actual, bars, engine) {
     max(abs(e$equity$equity - e$equity$cash))
   balance_bound <- gamma(8 * nrow(e$fills) + 8 * held + 64) * magnitude
   balance <- function(x) as.matrix(x$equity[c("cash", "equity")])
+  # Exact means the same results and the same decisions, not the results alone.
   data.frame(engine = engine,
-    exact = identical(suite_control(expected, bars, engine), suite_control(actual, bars, engine)),
+    exact = identical(suite_control(expected, bars, engine), suite_control(actual, bars, engine)) &&
+      identical(suite_decision_control(expected), suite_decision_control(actual)),
     decisions = decisions, fills_and_quantities = fills, holdings = holdings,
     averages_within = mask && within(values(se), values(sa), score_bound),
     prices_within = fills && within(e$fills$price, a$fills$price, 8 * u),
@@ -57,7 +59,12 @@ rows <- lapply(c("ledgr", "pmwr"), function(engine) {
   nudged$fills$price[1L] <- nudged$fills$price[1L] * (1 + 1e-9)
   changed <- expected
   changed$fills$qty[1L] <- changed$fills$qty[1L] + 1
-  stopifnot(identical(suite_verdict(suite_same_engine(expected, expected, bars, engine)), "exact"),
+  # A changed decision with unchanged fills and balances must not pass.
+  decided <- expected
+  if (!is.null(decided$scores$target)) decided$scores$target[1L] <- decided$scores$target[1L] + 1 else
+    decided$intent$target[1L] <- decided$intent$target[1L] + 1
+  stopifnot(identical(suite_verdict(suite_same_engine(expected, decided, bars, engine)), "different"),
+    identical(suite_verdict(suite_same_engine(expected, expected, bars, engine)), "exact"),
     identical(suite_verdict(suite_same_engine(expected, last_bit, bars, engine)), "within bounds"),
     identical(suite_verdict(suite_same_engine(expected, nudged, bars, engine)), "different"),
     identical(suite_verdict(suite_same_engine(expected, changed, bars, engine)), "different"))

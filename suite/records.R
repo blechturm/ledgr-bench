@@ -260,6 +260,13 @@ suite_financial <- function(native,bars,engine) {
   rownames(fills) <- rownames(equity) <- NULL
   list(fills=fills,equity=equity,holdings=suite_positions(native,bars,engine=="zipline"))
 }
+# Hash of what an engine decided, as far as its outputs show it: its averages
+# where they were read, its decision targets and its stated intent. Separate
+# from suite_control, which covers fills, balances and holdings only.
+suite_decision_control <- function(native) {
+  rows <- function(x) if(is.null(x)) NULL else { rownames(x) <- NULL; x }
+  digest::digest(list(scores=rows(native$scores),intent=rows(native$intent)),algo="sha256")
+}
 suite_control <- function(native,bars,engine,workflow="durable") {
   if(workflow=="durable") return(digest::digest(suite_financial(native,bars,engine),algo="sha256"))
   equity <- native$equity[c("ts_utc","equity")]
