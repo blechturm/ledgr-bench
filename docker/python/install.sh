@@ -11,7 +11,9 @@ uv python install 3.12.16
 for lock in *.lock; do
   peer="${lock%.lock}"
   uv venv --quiet --python 3.12.16 "/opt/ledgr-bench/py/$peer"
-  uv pip sync --quiet --python "/opt/ledgr-bench/py/$peer/bin/python" --require-hashes "$lock"
+  # Bytecode is compiled here, at install time, as R does for its packages:
+  # no engine pays for it again in each timed process.
+  uv pip sync --quiet --compile-bytecode --python "/opt/ledgr-bench/py/$peer/bin/python" --require-hashes "$lock"
   uv pip freeze --quiet --python "/opt/ledgr-bench/py/$peer/bin/python" > "/opt/ledgr-bench/py/$peer.observed.txt"
 done
 rm -rf /tmp/uv-cache

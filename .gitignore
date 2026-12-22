@@ -7,6 +7,11 @@ inputs/20x23400.csv*
 records/*-10x7200-*/*/*.rds
 records/*-1166x252-*/*/*.rds
 records/*-20x23400-*/*/*.rds
+records/*-10x7200-*/*/*.csv
+records/*-1166x252-*/*/*.csv
+records/*-20x23400-*/*/*.csv
+!records/*/*/*_books.csv
+!records/*/*/*_arm.csv
 .Rhistory
 .RData
 .Rproj.user/

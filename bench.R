@@ -182,7 +182,7 @@ harness_files <- function() {
   listed <- function(folder, pattern = NULL) file.path(folder, list.files(file.path(home, folder), pattern = pattern))
   sort(c("bench.R", "suite/run.R", "suite/ledgr.R", listed("suite/r_peers", "[.]R$"), listed("suite/python", "[.]py$"),
     "suite/qualify.R", "suite/records.R", "suite/geometry.R", "suite/memory.R", "suite/memory_check.R",
-    "suite/collect.R", "suite/replay.R", "dense/native.R", "dense/recipes.R", "suite/plan_pmwr_slice.md",
+    "suite/collect.R", "suite/replay.R", "dense/native.R", "dense/recipes.R", "suite/plan.md",
     "docker/Dockerfile", "docker/install.R", "docker/packages.lock.csv", listed("docker/python")))
 }
 # What cannot be verified from inside the container is declared by whoever
@@ -450,7 +450,7 @@ if (command == "inputs") {
 }
 
 if (command == "measure") {
-  # Timed runs under suite/plan_pmwr_slice.md. Each engine is timed alone, in
+  # Timed runs under suite/plan.md. Each engine is timed alone, in
   # its own block of fresh processes. A release run stores its timings for
   # reuse and will not time again what was attempted before. A development run
   # stores nothing, reuses nothing and keeps its record outside this repository.
@@ -542,7 +542,7 @@ if (command == "measure") {
       "the container engine, host power plan and host storage are declared by the launcher",
       if (!ledgr$public) "the ledgr commit is not in the public repository"),
     harness = harness(),
-    plan = list(path = "suite/plan_pmwr_slice.md", sha256 = sha256_text(file.path(home, "suite", "plan_pmwr_slice.md"))),
+    plan = list(path = "suite/plan.md", sha256 = sha256_text(file.path(home, "suite", "plan.md"))),
     ledgr = ledgr[c("requested", "commit", "source", "public", "version", "archive_sha256_observed")],
     peers = peer_versions(names(peers)),
     environment = c(environment, list(image = image, image_is = "declared by the launcher")),

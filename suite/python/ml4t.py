@@ -1,7 +1,11 @@
-"""ml4t-backtest 0.2.2: its event loop, market orders and result tables, at its defaults.
+"""ml4t-backtest 0.2.2: its event loop, market orders and result tables.
 
-The defaults are the plan's rule already: an order placed on one bar fills at
+Its defaults are the plan's rule already: an order placed on one bar fills at
 the next bar's open, in whole shares, with no commission and no slippage.
+One setting differs from the default, by the maintainer's decision: orders of
+one bar fill in the order they were submitted (FIFO), not exits first. With
+this strategy's unlimited cash that changes no price, quantity or balance,
+only the order in which one bar's fills are listed.
 The engine has no indicator of its own for this rule, so the strategy keeps
 each asset's last ten closes and averages them, inside every run.
 """
@@ -12,6 +16,7 @@ import pandas as pd
 import polars as pl
 
 import ml4t.backtest as mb
+from ml4t.backtest.config import FillOrdering
 
 REUSE = "the Polars price table only; a new DataFeed, Strategy and Engine each run"
 
@@ -62,7 +67,7 @@ def run(prepared, trace=False):
 
     strategy = Crossover()
     result = mb.Engine(mb.DataFeed(prices_df=prepared["prices"]), strategy,
-        mb.BacktestConfig(initial_cash=1e7), holdings_sampling="bar").run()
+        mb.BacktestConfig(initial_cash=1e7, fill_ordering=FillOrdering.FIFO), holdings_sampling="bar").run()
     native = result.to_fills_dataframe().sort("fill_sequence")
     fills = pd.DataFrame(dict(ts_utc=stamps(native["timestamp"]), instrument_id=native["asset"].to_list(),
         qty=native["signed_quantity"].to_numpy(), price=native["price"].to_numpy(),

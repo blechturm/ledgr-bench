@@ -12,7 +12,7 @@ declined and left open is under "Open after the reviews". Build steps 1 and
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is
 chosen. Clock and comparison rules live in the committed plan,
-`suite/plan_pmwr_slice.md`. `suite/protocol.md` is the October protocol and
+`suite/plan.md`. `suite/protocol.md` is the October protocol and
 is history.
 
 ## What the repository promises

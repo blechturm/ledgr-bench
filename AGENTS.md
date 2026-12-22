@@ -7,7 +7,7 @@ Read [DESIGN.md](DESIGN.md) first. It is short and binding.
 1. Before any comparative run, timed or not, the plan is committed:
    workloads, strategy, each peer's workflow, inputs, bounds, clocks,
    repetitions and their order, the per-attempt limit and the total budget.
-   The current plan is [suite/plan_pmwr_slice.md](suite/plan_pmwr_slice.md).
+   The current plan is [suite/plan.md](suite/plan.md).
 2. Keep every attempt. No outlier removal, no retry to get a better number,
    no quiet budget reset. A correction records its reason and invalidates
    the qualifications it touches.

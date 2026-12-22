@@ -50,7 +50,7 @@ record under `records/`. Qualification checks agreement and never times.
 An engine's results are stored once and reused while nothing that decides
 them has changed, so a new ledgr commit reruns ledgr only.
 [DESIGN.md](DESIGN.md) states what a record promises and
-[suite/plan_pmwr_slice.md](suite/plan_pmwr_slice.md) is the plan the runs
+[suite/plan.md](suite/plan.md) is the plan the runs
 follow.
 
 To replay a committed record:

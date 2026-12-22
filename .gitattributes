@@ -9,3 +9,5 @@ docker/python/* text eol=lf
 # environment notes. They keep the bytes they were written with.
 records/**/*_books.csv -text
 records/**/environment.txt -text
+records/**/cold_*.csv -text
+records/**/warm_*.csv -text

@@ -1,8 +1,10 @@
-# Plan: ledgr against PMwR, first slice
+# Plan: ledgr against its peers
 
 Committed before any recorded comparative run, as rule 1 of
 [DESIGN.md](../DESIGN.md) requires. A later change to this file records its
-reason and invalidates the qualifications it touches.
+reason and invalidates the qualifications it touches. Until 2026-12-22 this
+file was `suite/plan_pmwr_slice.md` and named PMwR alone; records made then
+cite it under that name.
 
 Disclosure: before this plan was committed, the ported adapters were run on
 12x90 in a throwaway container to make them work. Those runs showed 109
@@ -30,7 +32,59 @@ label each gets is what that qualification shows. The 1.3-0 records stay as
 records of 1.3-0. Every other package stays on the image's 2026-10-28
 snapshot.
 
-Environment: `docker/Dockerfile` with `docker/packages.lock.csv`.
+### Seven more peers, admitted 2026-12-22
+
+At the maintainer's direction. Each is pinned by version and hash in the
+image and runs the same strategy through its own documented workflow. The
+adapters are the October ones, unchanged, except ml4t-backtest's, which is
+new. A peer's outputs are kept as it reports them.
+
+| Peer | Version | Workflow | Adapter |
+| --- | --- | --- | --- |
+| quantstrat | 0.25, GitHub commit `1114e4a1`, with blotter `dddb448f` and FinancialInstrument `98bcf09f` | `strategy`, `add.indicator`, `add.signal`, `add.rule`, `applyStrategy`; `ruleSignal` with `prefer = "Open"`. Cash is the account's `End.Eq` minus the portfolio's `Net.Value`. | `suite/r_peers/quantstrat.R` |
+| backtrader | 1.9.78.123 | Its own SMA indicators, `Strategy.next`, `order_target_size` market orders, the broker's own notifications. | `suite/python/backtrader.py` |
+| bt | 1.4.1 | `Algo`, `Strategy`, `Backtest`; `Security.transact` for share quantities. It trades at the close it decides on. | `suite/python/bt.py` |
+| PyBroker | 2.0.4 | `Strategy.add_execution` with `buy_delay = 1`, `sell_delay = 1`, `PriceType.OPEN`, unrounded prices. | `suite/python/pybroker.py` |
+| vectorbt | 1.2.2 | `MA.run` for the averages, `Portfolio.from_signals` with close signals shifted one bar and open prices; Numba engine. | `suite/python/vectorbt.py` |
+| zipline-reloaded | 3.2.1 | A data bundle, `history`, `order_target`, on a synthetic weekday calendar. Its bundle rounds prices and it trades at the next session's close. | `suite/python/zipline.py` |
+| ml4t-backtest | 0.2.2 | `DataFeed`, `Strategy.on_data`, `Broker.buy` and `close_position`, `Engine.run`, at its defaults: next-bar open, whole shares, no costs. The strategy averages each asset's last ten closes itself, inside every run. | `suite/python/ml4t.py` |
+
+Workflow sources:
+[quantstrat](https://github.com/braverock/quantstrat/blob/1114e4a1a8a3b68d2fb7a62b52d743cbc5e4b39f/README.md),
+[backtrader](https://www.backtrader.com/docu/order-creation-execution/order-creation-execution/),
+[bt](https://pmorissette.github.io/bt/docs/source/overview.html),
+[PyBroker](https://www.pybroker.com/en/latest/reference/pybroker.strategy.html),
+[vectorbt](https://vectorbt.dev/api/portfolio/base/),
+[zipline-reloaded](https://zipline.ml4trading.io/api-reference.html),
+[ml4t-backtest](https://www.ml4trading.io/docs/backtest/).
+
+PyBroker 2.0.4 and vectorbt 1.2.2 are newer than the October pins (2.0.2 and
+1.2.0); the others are the October versions, which are still the newest.
+
+One peer setting was chosen after seeing a result, and is disclosed for
+that reason. ml4t-backtest fills a bar's exits before its entries by
+default. Its first 12x90 run gave the same prices, quantities, holdings and
+balances as ledgr and listed one bar's fills in another order. The
+maintainer then chose its documented `fill_ordering = FIFO`, which fills in
+submission order. With this strategy's unlimited cash the setting changes no
+price, quantity or balance. PyBroker lists one bar's fills in another order
+too and has no such setting.
+
+Disclosure: before this section was committed, all seven adapters were run
+on 12x90 in the image, untimed, in a throwaway store, and a development
+timing run of 12x90 was made to test the timing command. On 12x90
+quantstrat, backtrader, vectorbt and, with the setting above, ml4t-backtest
+gave the same trades and balances as ledgr; PyBroker the same decisions with
+one bar's fills in another order; bt the same decisions on other sessions;
+zipline averages outside the bound. Apart from the ml4t-backtest setting,
+nothing here was chosen from those runs. No label is expected in advance on
+the four workloads below.
+
+Every peer is assigned every workload. A peer that fails or does not finish
+a workload is recorded as such; it is not left out.
+
+Environment: `docker/Dockerfile` with `docker/packages.lock.csv` for the R
+packages and one `docker/python/<peer>.lock` per Python peer.
 
 ## Workloads and inputs
 
@@ -138,15 +192,26 @@ exactly. A deliberately changed fill must be detected.
   any timed run of the slice: the October worker checked each run, read
   ledgr's run record and wrote a progress line inside the clock. The cost is
   that a censored 100-run arm no longer says how many runs it finished.
-- Order: workloads as listed above; within each, PMwR's five processes, then
-  ledgr's.
+- Order: workloads as listed above; within each, every peer's five
+  processes in the order the peers are listed, then ledgr's.
 - Every timed process must have done the planned work: its files carry the
   token its launcher gave it, and they show the planned number of fresh runs
   in each arm, each finished, none counted twice, with results that hash to
   the qualified ones. Otherwise the engine's block is invalid.
-- ledgr keeps its default DuckDB threads; math libraries run single-threaded
-  (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`);
-  `TZ=UTC`. The CPUs and memory given to the container are recorded.
+- Math libraries run single-threaded for every engine
+  (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`,
+  `NUMEXPR_NUM_THREADS=1`, `NUMBA_NUM_THREADS=1`); `TZ=UTC`;
+  `PYTHONHASHSEED=0`. An engine's own parallelism, such as ledgr's DuckDB
+  threads or a peer's data-frame library, is left at its default. The CPUs
+  and memory given to the container are recorded.
+- Every engine's packages are compiled when the image is built, as far as
+  the language does that at installation: R packages byte-compiled, Python
+  packages compiled to bytecode. No timed process pays for it.
+- **Not settled, and to be settled here before any timed run with the new
+  peers:** how compiled code that an engine makes on first use and keeps on
+  disk is treated. vectorbt and PyBroker do this. In a fresh container the
+  first process compiles and the later ones do not, so the five processes
+  of a block do not start from the same state.
 
 Timed runs need a completed qualification for the same workload, inputs,
 ledgr commit, engine files and image.
@@ -189,6 +254,9 @@ Every phase of every run is kept in the record. Limits of the reading:
   the number of processes visible to the engine.
 - A kernel that cannot reset the peak stops the run.
 
+A Python engine reads the same two kernel figures at the same boundaries,
+in `suite/python/run.py`.
+
 `suite/memory_check.R` qualifies the reading: it must report a 400 MB vector
 as 390 to 420 MB, show that the old peak remains without a reset and is gone
 after one, and see a child process. Every timing run executes it first, on
@@ -199,9 +267,12 @@ its own host, and keeps the result in its record.
 - 20 minutes per attempt. An attempt over the limit is stopped and kept as
   censored, and the rest of that engine's runs on that workload are kept as
   unrun. Clocks of the runs that did finish are kept and never summarised.
-- 180 minutes in total for the slice's timed runs. An attempt gets its 20
+- 180 minutes in total for a window's timed runs. An attempt gets its 20
   minutes or what is left of the 180, whichever is less. A release run is
-  one window: it names its release and there is one per release.
+  one window: it names its release and there is one per release. The 180
+  minutes were set for ledgr and PMwR alone. Whether they hold for nine
+  engines is decided here, from how long the qualifications take, before any
+  timed run with the new peers.
 - No retry for a better number, no outlier removal. Failed, censored and
   unrun attempts stay in the record. In a release run, a block that was
   started once is not timed again without a stated correction.
