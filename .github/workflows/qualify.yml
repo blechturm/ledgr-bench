@@ -8,25 +8,30 @@ permissions:
 jobs:
   qualify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Build the image and check every package against the lock file
+      - name: Build the image and check every package against the lock files
         run: docker build -t ledgr-bench docker
       - name: Check the memory reading
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench
           Rscript /bench/suite/memory_check.R --out=/tmp/memory-check
-      - name: Replay the committed record from its manifest
+      - name: Replay a committed record of an R peer from its manifest
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench
           Rscript /bench/bench.R reproduce
-          --record=/bench/records/20261222-pmwr131-12x90-qualify-1
+          --record=/bench/records/20261222-peers-pmwr-12x90-1
+      - name: Replay a committed record of a Python peer
+        run: >
+          docker run --rm -v "$PWD:/bench:ro" ledgr-bench
+          Rscript /bench/bench.R reproduce
+          --record=/bench/records/20261222-peers-backtrader-12x90-1
       - name: Make a large input again and replay its record
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench
           Rscript /bench/bench.R reproduce
-          --record=/bench/records/20261222-pmwr131-10x7200-qualify-1
+          --record=/bench/records/20261222-peers-pmwr-10x7200-1
       - name: Qualify with the current harness
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench

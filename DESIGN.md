@@ -6,8 +6,9 @@ patches applied. Everything added afterwards, and the code, went through two
 more Codex reviews on 2026-12-22, both CHANGES_REQUIRED; what was fixed,
 declined and left open is under "Open after the reviews". Build steps 1 and
 2 are done for 12x90. Of step 3, the four workloads are qualified for ledgr
-`f40f158e` against PMwR 1.3-1, and the memory reading is qualified. Of step
-4, the timing command is built; no release record exists.
+`f40f158e` against eight peers, and the memory reading is qualified. Of
+step 4, the timing command is built; no release record exists. The seven
+peers added on 2026-12-22 have not had the review rule 3 asks for.
 
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is
@@ -344,10 +345,16 @@ rule names Windows metrics.
 
 ## Scope
 
-- First: ledgr against PMwR (1.3-1 since 2026-12-22) on 10x7200, 1166x252, 20x23400 and
-  12x90_N100, as revision 35 defines.
-- After ledgr v0.3.0: quantstrat, backtrader, bt, zipline-reloaded and
-  PyBroker. `ml4t-backtest` is a parked candidate, not an assignment.
+- ledgr against PMwR 1.3-1 on 10x7200, 1166x252, 20x23400 and 12x90_N100,
+  as ledgr's revision 35 defines for v0.3.0.
+- Since 2026-12-22, at the maintainer's direction and ahead of the order
+  first written here: the same workloads against quantstrat, backtrader, bt,
+  PyBroker, vectorbt, zipline-reloaded and ml4t-backtest. The plan names
+  each peer's version and workflow.
+- Accepted by the maintainer on 2026-12-22 and not built: ledgr's sweep as
+  extra rows with reduced outputs and no ratio; a 500x1260 workload; a
+  1166x7200 stress workload with one timed process per engine; a version of
+  the 100-run workload with reduced outputs for every engine.
 
 ## Open points, settled by running
 

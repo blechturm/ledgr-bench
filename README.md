@@ -14,34 +14,35 @@ Under construction. **No result here is a public performance claim.** A
 claim needs the complete suite and a reproducible report, both accepted
 under ledgr's [peer benchmark design](https://github.com/blechturm/ledgr/blob/release/v0.3.0/inst/design/rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md).
 
-The first slice compares ledgr with
-[PMwR](https://cran.r-project.org/package=PMwR) on four synthetic workloads,
-with cold and warm clocks. It is recorded evidence for ledgr v0.3.0 and not
-a release gate. See ledgr's
+ledgr is compared with eight engines on four synthetic workloads and a
+small check workload, with one strategy, a moving-average crossover. The
+peers are [PMwR](https://cran.r-project.org/package=PMwR) and quantstrat in
+R, and backtrader, bt, PyBroker, vectorbt, zipline-reloaded and
+ml4t-backtest in Python. [suite/plan.md](suite/plan.md) gives their versions
+and workflows.
+
+What exists so far is agreement, not speed.
+[records/20261222-peers-NOTE.md](records/20261222-peers-NOTE.md) has the
+table: on every workload PMwR, quantstrat, backtrader, vectorbt and
+ml4t-backtest make the same executable decisions and the same trades at the
+same prices as ledgr, and hold the same positions and balances within the
+plan's bounds. PyBroker and bt agree on decisions only, and zipline does
+not agree; the note says why. No timing is published yet.
+
+The comparison with PMwR began as recorded evidence for ledgr v0.3.0; see
+ledgr's
 [macro plan revision 35](https://github.com/blechturm/ledgr/blob/release/v0.3.0/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35).
-
-The peer is PMwR 1.3-1. On all four workloads ledgr and PMwR 1.3-1 make the
-same executable decisions and the same trades at the same prices, and hold
-the same positions and balances within the plan's bounds
-(`records/20261222-pmwr131-*`). PMwR 1.3-0 reported close prices in its
-transaction journal although it executed at the open; its records here
-(`records/20261222-pmwr-*`) therefore agree on everything but journal prices.
-No timing of the pair is published yet.
-
-The other peers in the accepted design (quantstrat, backtrader, bt,
-zipline-reloaded, PyBroker), the remaining lanes and the report follow
-ledgr v0.3.0.
 
 ## Run it
 
 Everything runs inside one container image, so the only requirement is
 Docker. Build the image from this folder, then qualify ledgr at any tag,
-branch or commit against PMwR:
+branch or commit against a peer; without `--peer` it is PMwR:
 
 ```
 docker build -t ledgr-bench docker
 docker run --rm -v "$PWD:/bench" ledgr-bench \
-  Rscript /bench/bench.R qualify --ledgr=release/v0.3.0 --workload=12x90
+  Rscript /bench/bench.R qualify --ledgr=release/v0.3.0 --workload=12x90 --peer=backtrader
 ```
 
 The run resolves the name to a commit, builds that ledgr inside the
@@ -57,11 +58,11 @@ To replay a committed record:
 
 ```
 docker run --rm -v "$PWD:/bench:ro" ledgr-bench \
-  Rscript /bench/bench.R reproduce --record=/bench/records/20261222-pmwr131-12x90-qualify-1
+  Rscript /bench/bench.R reproduce --record=/bench/records/20261222-peers-pmwr-12x90-1
 ```
 
 The replay needs the image the record was made in, which is the image this
-commit builds for the `20261222-pmwr131-*` records. It fetches the harness
+commit builds for the `20261222-peers-*` records. It fetches the harness
 and ledgr at the commits the record's manifest names, checks the harness
 files against the hashes in the manifest, runs both engines again and
 compares the outputs with the record. On the CPU the record names they must be identical; on another CPU
@@ -87,11 +88,13 @@ commands in that history are relative to the ledgr package root.
 - `inputs/`: the input files, their hashes and how each was made. The three
   large ones are not committed: a run makes them again from the recorded
   recipe and refuses a file that does not match its committed hash.
-- `suite/`: the harness. The ledgr and PMwR path runs on the current public
-  ledgr API; the other peers' adapters are still the October ones.
-- `records/`: the folders named `20261222-pmwr131-*` are the current
-  qualifications, made with this harness. `20261222-pmwr-*` are the same
-  against PMwR 1.3-0, in the previous image. Everything older, and
+- `suite/`: the harness. ledgr runs through its current public API. The
+  peers' adapters are the October ones, unchanged, except ml4t-backtest's,
+  which is new.
+- `records/`: the folders named `20261222-peers-*` are the current
+  qualifications, made in the image this commit builds. `20261222-pmwr131-*`
+  and `20261222-pmwr-*` are earlier ones against PMwR 1.3-1 and 1.3-0, each
+  in the image of its time. Everything older, and
   `reports/`, was measured in October on earlier ledgr builds and is
   history; it does not qualify current ledgr.
 - `dense/`: a historical copy. ledgr's dense oracle is owned and maintained
