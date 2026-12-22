@@ -1,0 +1,17 @@
+#!/bin/sh
+# Build time: one environment per Python peer, each installed from its own
+# hash-locked requirements file. uv refuses a package whose hash is not in the
+# lock, and it checks the Python build it downloads against its own list.
+set -eu
+export UV_PYTHON_INSTALL_DIR=/opt/ledgr-bench/python
+export UV_CACHE_DIR=/tmp/uv-cache
+export UV_LINK_MODE=hardlink
+cd /opt/ledgr-bench/python-envs
+uv python install 3.12.16
+for lock in *.lock; do
+  peer="${lock%.lock}"
+  uv venv --quiet --python 3.12.16 "/opt/ledgr-bench/py/$peer"
+  uv pip sync --quiet --python "/opt/ledgr-bench/py/$peer/bin/python" --require-hashes "$lock"
+  uv pip freeze --quiet --python "/opt/ledgr-bench/py/$peer/bin/python" > "/opt/ledgr-bench/py/$peer.observed.txt"
+done
+rm -rf /tmp/uv-cache

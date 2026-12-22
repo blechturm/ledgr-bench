@@ -47,9 +47,16 @@ check_environment <- function() {
     !identical(unname(installed[lock$package, "Version"]), lock$version)) {
     stop("the image's packages do not match docker/packages.lock.csv")
   }
+  # Each Python peer has its own environment, built from its own lock file.
+  # The image keeps the lock files it was built from.
+  python <- sort(list.files(file.path(home, "docker", "python")))
+  built <- "/opt/ledgr-bench/python-envs"
+  if (!identical(python, sort(list.files(built))) || !all(vapply(python, function(file)
+    identical(sha256_text(file.path(home, "docker", "python", file)), sha256_text(file.path(built, file))), logical(1L))))
+    stop("the image's Python environments were not built from docker/python")
   # A container cannot name its own image, so the image is its recipe, its lock
-  # file and the identifier its launcher declares.
-  recipe <- c("docker/Dockerfile", "docker/install.R", "docker/packages.lock.csv")
+  # files and the identifier its launcher declares.
+  recipe <- c("docker/Dockerfile", "docker/install.R", "docker/packages.lock.csv", file.path("docker", "python", python))
   parts <- tempfile()
   on.exit(unlink(parts))
   writeLines(c(vapply(recipe, function(file) sha256_text(file.path(home, file)), ""), arg("image", "undeclared")), parts)
@@ -167,11 +174,17 @@ cpu <- function() {
     memory_kb = as.numeric(gsub("[^0-9]", "", grep("^MemTotal", readLines("/proc/meminfo"), value = TRUE))),
     kernel = system("uname -r", intern = TRUE))
 }
-settings <- c(TZ = "UTC", OMP_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1")
-harness_files <- function() sort(c("bench.R", "suite/run.R", "suite/ledgr.R", "suite/r_peers/pmwr.R",
-  "suite/qualify.R", "suite/records.R", "suite/geometry.R", "suite/memory.R", "suite/memory_check.R",
-  "suite/collect.R", "suite/replay.R", "dense/native.R", "dense/recipes.R", "suite/plan_pmwr_slice.md",
-  "docker/Dockerfile", "docker/install.R", "docker/packages.lock.csv"))
+# Math libraries run single-threaded for every engine. An engine's own
+# parallelism (ledgr's DuckDB, a peer's data frames) is left at its default.
+settings <- c(TZ = "UTC", OMP_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1",
+  NUMEXPR_NUM_THREADS = "1", NUMBA_NUM_THREADS = "1", PYTHONHASHSEED = "0", PYTHONDONTWRITEBYTECODE = "1")
+harness_files <- function() {
+  listed <- function(folder, pattern = NULL) file.path(folder, list.files(file.path(home, folder), pattern = pattern))
+  sort(c("bench.R", "suite/run.R", "suite/ledgr.R", listed("suite/r_peers", "[.]R$"), listed("suite/python", "[.]py$"),
+    "suite/qualify.R", "suite/records.R", "suite/geometry.R", "suite/memory.R", "suite/memory_check.R",
+    "suite/collect.R", "suite/replay.R", "dense/native.R", "dense/recipes.R", "suite/plan_pmwr_slice.md",
+    "docker/Dockerfile", "docker/install.R", "docker/packages.lock.csv", listed("docker/python")))
+}
 # What cannot be verified from inside the container is declared by whoever
 # launches it, and a record that depends on a declaration is not a reference.
 harness <- function() list(repository = "https://github.com/blechturm/ledgr-bench",
@@ -295,29 +308,54 @@ now_utc <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 # nothing else. A peer is admitted by adding it here, to the image and to the
 # plan, and by a review.
 peers <- list(
-  pmwr = list(package = "PMwR", adapter = "suite/r_peers/pmwr.R"))
+  pmwr = list(language = "R", package = "PMwR", adapter = "suite/r_peers/pmwr.R"),
+  quantstrat = list(language = "R", package = "quantstrat", adapter = "suite/r_peers/quantstrat.R"),
+  backtrader = list(language = "python", package = "backtrader", adapter = "suite/python/backtrader.py"),
+  bt = list(language = "python", package = "bt", adapter = "suite/python/bt.py"),
+  pybroker = list(language = "python", package = "lib-pybroker", adapter = "suite/python/pybroker.py"),
+  vectorbt = list(language = "python", package = "vectorbt", adapter = "suite/python/vectorbt.py"),
+  zipline = list(language = "python", package = "zipline-reloaded", adapter = "suite/python/zipline.py"),
+  ml4t = list(language = "python", package = "ml4t-backtest", adapter = "suite/python/ml4t.py"))
 lock <- utils::read.csv(file.path(home, "docker", "packages.lock.csv"), colClasses = "character")
+engine_language <- function(engine) if (engine == "ledgr") "R" else peers[[engine]]$language
 engine_adapter <- function(engine) if (engine == "ledgr") "suite/ledgr.R" else peers[[engine]]$adapter
-# A peer's version is its package version and the hash of the archive it was
-# installed from; ledgr's is its commit.
+python_lock <- function(peer) file.path("docker", "python", paste0(peer, ".lock"))
+# A peer's package version, read from the lock file its environment was built from.
+peer_version <- function(peer) {
+  package <- peers[[peer]]$package
+  if (peers[[peer]]$language == "R") return(lock$version[lock$package == package])
+  line <- grep(paste0("^", package, "=="), readLines(file.path(home, python_lock(peer))), value = TRUE)
+  sub(" .*$", "", sub("^[^=]*==", "", line))
+}
+# What identifies an engine's build: ledgr's commit; an R peer's version and
+# the hash of the archive it was installed from; a Python peer's version and
+# the hash of its whole locked environment.
 engine_version <- function(engine) {
   if (engine == "ledgr") return(ledgr$commit)
-  row <- lock[lock$package == peers[[engine]]$package, ]
-  stopifnot(nrow(row) == 1L)
-  paste(row$version, row$sha256)
+  version <- peer_version(engine)
+  stopifnot(length(version) == 1L)
+  paste(version, if (peers[[engine]]$language == "R") lock$sha256[lock$package == peers[[engine]]$package] else
+    sha256_text(file.path(home, python_lock(engine))))
 }
-peer_versions <- function(names) lapply(stats::setNames(names, names), function(peer)
-  unname(utils::installed.packages()[peers[[peer]]$package, "Version"]))
+peer_versions <- function(names) lapply(stats::setNames(names, names), peer_version)
 
-# One engine process. The launch time is taken here, immediately before it
-# starts, and doubles as the token that ties the process's files to it.
+# One engine process: the program and its arguments. The launch time is taken
+# here, immediately before it starts, and doubles as the token that ties the
+# process's files to it.
 launch_options <- function(name, trace) c("--workflow=durable",
   paste0("--iterations=", workloads[[name]]$iterations), paste0("--trace=", trace))
-worker_call <- function(engine, name, input, out, trace) c("--vanilla", shQuote(file.path(home, "suite", "run.R")),
-  paste0("--engine=", engine), paste0("--input=", shQuote(input)), paste0("--out=", shQuote(out)),
-  paste0("--library=", shQuote(if (engine == "ledgr") ledgr$library else site)), launch_options(name, trace),
-  paste0("--launch=", sprintf("%.6f", as.numeric(Sys.time()))))
-launch_token <- function(call) sub("^--launch=", "", call[length(call)])
+worker_call <- function(engine, name, input, out, trace) {
+  common <- c(paste0("--engine=", engine), paste0("--input=", shQuote(input)), paste0("--out=", shQuote(out)),
+    launch_options(name, trace))
+  token <- paste0("--launch=", sprintf("%.6f", as.numeric(Sys.time())))
+  if (engine_language(engine) == "R") list(program = rscript, args = c("--vanilla",
+    shQuote(file.path(home, "suite", "run.R")), common,
+    paste0("--library=", shQuote(if (engine == "ledgr") ledgr$library else site)), token)) else
+    list(program = file.path("/opt/ledgr-bench/py", engine, "bin", "python"),
+      args = c(shQuote(file.path(home, "suite", "python", "run.py")), common, token))
+}
+launch_token <- function(call) sub("^--launch=", "", call$args[length(call$args)])
+command_line <- function(call) paste(basename(call$program), paste(call$args, collapse = " "))
 # The launcher is part of what decides a process's work and its cold clock.
 launcher <- local({
   temp <- tempfile()
@@ -329,12 +367,18 @@ launcher <- local({
 # An engine's outputs are decided by what this lists and by nothing else. They
 # are computed once per identity, stored under its hash, and reused after that.
 payloads <- arg("payloads", file.path(cache, "payloads"))
-payload_files <- c("cold_native.rds", "warm_native.rds", "cold_books.csv", "warm_books.csv", "environment.txt")
+# An R engine keeps one file per arm; a Python engine one table per file.
+payload_required <- function(engine) c(if (engine_language(engine) == "R") c("cold_native.rds", "warm_native.rds") else
+  paste0(rep(c("cold", "warm"), each = 4L), "_", c("fills", "equity", "holdings", "arm"), ".csv"),
+  "cold_books.csv", "warm_books.csv", "environment.txt")
+payload_listing <- function(engine, out) union(payload_required(engine),
+  list.files(out, pattern = "^(cold|warm)_.*[.](csv|rds)$"))
 # The image this runs in cannot name itself; its launcher declares it.
 image <- arg("image", NA_character_)
 payload_identity <- function(engine, name, input_sha, trace) {
-  files <- c("suite/run.R", "suite/memory.R", "dense/native.R", "dense/recipes.R", engine_adapter(engine),
-    "docker/Dockerfile", "docker/install.R")
+  files <- if (engine_language(engine) == "R") c("suite/run.R", "suite/memory.R", "dense/native.R",
+    "dense/recipes.R", engine_adapter(engine), "docker/Dockerfile", "docker/install.R") else
+    c("suite/python/run.py", engine_adapter(engine), python_lock(engine), "docker/python/install.sh", "docker/Dockerfile")
   c(list(engine = engine, version = engine_version(engine),
     image_declared = image, base_image = environment$base_image, lock_sha256 = environment$lock_sha256,
     input_sha256 = input_sha, workload = name, launch = paste(launch_options(name, trace), collapse = " "),
@@ -354,7 +398,7 @@ payload_intact <- function(stored, key, required) {
   meta <- jsonlite::fromJSON(file.path(stored, "payload.json"), simplifyVector = FALSE)
   if (!identical(meta$key, key) || !all(required %in% names(meta$files)))
     stop("the stored payload is not a complete record of what was asked for: ", stored)
-  for (file in required) if (!identical(sha256(file.path(stored, file)), meta$files[[file]]))
+  for (file in names(meta$files)) if (!identical(sha256(file.path(stored, file)), meta$files[[file]]))
     stop("the stored payload is damaged: ", file.path(stored, file))
   meta
 }
@@ -373,7 +417,7 @@ payload_store <- function(stored, from, files, meta) {
 worker_files <- c("timing.json", "memory.csv", "phase.txt", "cold_books.csv", "warm_books.csv", "environment.txt")
 keep_evidence <- function(out, kept, captures = FALSE) {
   dir.create(kept, recursive = TRUE, showWarnings = FALSE)
-  files <- intersect(c(worker_files, if (captures) c("cold_native.rds", "warm_native.rds")), list.files(out))
+  files <- intersect(c(worker_files, if (captures) list.files(out, pattern = "^(cold|warm)_.*[.](csv|rds)$")), list.files(out))
   file.copy(file.path(out, files), kept)
   invisible(files)
 }
@@ -525,7 +569,7 @@ if (command == "measure") {
       stored <- file.path(payloads, paste0(engine, "-", key))
       if (!file.exists(file.path(stored, "payload.json"))) stop("no stored qualification of ", engine, " on ", name,
         " for this version, image, input and engine files: run qualify first")
-      meta <- payload_intact(stored, key, payload_files)
+      meta <- payload_intact(stored, key, payload_required(engine))
       list(key = key, folder = stored, computed_for = meta$computed_for, computed_utc = meta$created_utc)
     }
     for (name in chosen) {
@@ -622,11 +666,11 @@ if (command == "measure") {
           a$loadavg_before <- readLines("/proc/loadavg")
           call <- worker_call(engine, name, p$input$path, out, "false")
           a$launch <- launch_token(call)
-          a$command <- paste("Rscript", paste(call, collapse = " "))
+          a$command <- command_line(call)
           attempts[[a$id]] <- c(a, list(status = "started"))
           checkpoint()
           began <- clock()
-          status <- suppressWarnings(system2(rscript, call, stdout = file.path(p$folder, paste0(a$id, ".stdout.txt")),
+          status <- suppressWarnings(system2(call$program, call$args, stdout = file.path(p$folder, paste0(a$id, ".stdout.txt")),
             stderr = file.path(p$folder, paste0(a$id, ".stderr.txt")), timeout = max(1, floor(allowed))))
           a$wall_sec <- round(clock() - began, 3)
           a$loadavg_after <- readLines("/proc/loadavg")
@@ -747,11 +791,11 @@ for (engine in c(peer, "ledgr")) {
   key <- payload_key(identity)
   stored <- file.path(payloads, paste0(engine, "-", key))
   if (file.exists(file.path(stored, "payload.json"))) {
-    meta <- payload_intact(stored, key, payload_files)
+    meta <- payload_intact(stored, key, payload_required(engine))
     dir.create(out)
-    stopifnot(file.copy(file.path(stored, payload_files), out))
+    stopifnot(file.copy(file.path(stored, names(meta$files)), out))
     dir.create(file.path(record, engine))
-    stopifnot(file.copy(file.path(stored, payload_files), file.path(record, engine)))
+    stopifnot(file.copy(file.path(stored, names(meta$files)), file.path(record, engine)))
     attempts[[engine]] <- list(id = paste0(workload_name, "_", engine, "_qualify"), engine = engine,
       workload = workload_name, mode = "qualify", status = "reused", payload = key,
       computed_for = meta$computed_for, computed_utc = meta$created_utc)
@@ -761,18 +805,19 @@ for (engine in c(peer, "ledgr")) {
     call <- worker_call(engine, workload_name, input$path, out, "true")
     started <- proc.time()[["elapsed"]]
     # Untimed, so the plan's timing limits do not apply: two hours, then failed.
-    status <- system2(rscript, call, stdout = file.path(record, paste0(engine, ".stdout.txt")),
+    status <- system2(call$program, call$args, stdout = file.path(record, paste0(engine, ".stdout.txt")),
       stderr = file.path(record, paste0(engine, ".stderr.txt")), timeout = 7200)
     phase <- if (file.exists(file.path(out, "phase.txt"))) readLines(file.path(out, "phase.txt")) else "not started"
     attempts[[engine]] <- list(id = paste0(workload_name, "_", engine, "_qualify"), engine = engine,
       workload = workload_name, mode = "qualify", exit_code = status, last_phase = phase,
       status = if (status == 0L && identical(phase, "complete")) "complete" else "failed",
-      wall_sec_untimed = round(proc.time()[["elapsed"]] - started), command = paste("Rscript", paste(call, collapse = " ")))
+      wall_sec_untimed = round(proc.time()[["elapsed"]] - started), command = command_line(call))
     if (attempts[[engine]]$status == "complete") {
       dir.create(file.path(record, engine))
-      stopifnot(file.copy(file.path(out, payload_files), file.path(record, engine)))
+      kept <- payload_listing(engine, out)
+      stopifnot(file.copy(file.path(out, kept), file.path(record, engine)))
       created <- now_utc()
-      hashes <- payload_store(stored, out, payload_files, list(schema = 1L, key = key, identity = identity,
+      hashes <- payload_store(stored, out, kept, list(schema = 1L, key = key, identity = identity,
         computed_for = id, created_utc = created, wall_sec_untimed = attempts[[engine]]$wall_sec_untimed))$files
       attempts[[engine]]$payload <- key
       payload[[engine]] <- list(key = key, source = "computed for this record", computed_for = id,

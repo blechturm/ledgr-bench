@@ -22,8 +22,9 @@ suite_same_engine <- function(expected, actual, bars, engine) {
   above <- function(x) is.finite(x$fast) & is.finite(x$slow) & x$fast > x$slow
   mask <- identical(se[c("ts_utc", "instrument_id")], sa[c("ts_utc", "instrument_id")]) &&
     identical(is.na(values(se)), is.na(values(sa)))
+  # An engine states its decisions as targets, as entry and exit marks, or as intent.
   decisions <- mask && identical(above(se), above(sa)) && identical(se$target, sa$target) &&
-    identical(expected$intent, actual$intent)
+    identical(se$enter, sa$enter) && identical(se$exit, sa$exit) && identical(expected$intent, actual$intent)
   score_bound <- gamma(8 * length(unique(bars$ts_utc)) + 64) * max(1, abs(bars$close))
   held <- max(rowsum(as.numeric(e$holdings > 0), bars$ts_utc))
   magnitude <- 1e7 + sum(abs(e$fills$qty * e$fills$price)) + sum(abs(e$fills$fee)) +
@@ -61,7 +62,8 @@ rows <- lapply(strsplit(dense_arg("engines", "ledgr,pmwr"), ",", fixed = TRUE)[[
   changed$fills$qty[1L] <- changed$fills$qty[1L] + 1
   # A changed decision with unchanged fills and balances must not pass.
   decided <- expected
-  if (!is.null(decided$scores$target)) decided$scores$target[1L] <- decided$scores$target[1L] + 1 else
+  stated <- intersect(c("target", "enter"), names(decided$scores))
+  if (length(stated)) decided$scores[[stated[1L]]][1L] <- decided$scores[[stated[1L]]][1L] + 1 else
     decided$intent$target[1L] <- decided$intent$target[1L] + 1
   stopifnot(identical(suite_verdict(suite_same_engine(expected, decided, bars, engine)), "different"),
     identical(suite_verdict(suite_same_engine(expected, expected, bars, engine)), "exact"),

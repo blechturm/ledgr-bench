@@ -1,0 +1,3 @@
+# backtrader does not need pandas itself; the bench worker does.
+backtrader==1.9.78.123
+pandas

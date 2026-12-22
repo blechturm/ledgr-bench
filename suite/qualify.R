@@ -40,9 +40,11 @@ for (engine in names(directories)) {
     pulses = nrow(cold$equity), final_cash = tail(cold$equity$cash, 1L),
     final_equity = tail(cold$equity$equity, 1L), control = control,
     decisions_control = suite_decision_control(cold))
-  # The decision hash must be able to fail too: one changed target or intent.
+  # The decision hash must be able to fail too: one changed decision, wherever
+  # this engine states its decisions.
   bad <- cold
-  if (!is.null(bad$scores$target)) bad$scores$target[1L] <- bad$scores$target[1L] + 1 else
+  stated <- intersect(c("target", "enter"), names(bad$scores))
+  if (length(stated)) bad$scores[[stated[1L]]][1L] <- bad$scores[[stated[1L]]][1L] + 1 else
     bad$intent$target[1L] <- bad$intent$target[1L] + 1
   stopifnot(!identical(suite_decision_control(bad), suite_decision_control(cold)),
     identical(suite_control(bad, bars, engine), control))

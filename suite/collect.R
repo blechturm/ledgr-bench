@@ -58,7 +58,9 @@ refusal <- function(e, launch) {
     if (engine == "ledgr" && (!all(book$status == "DONE") || !all(book$pulse_count == pulses)))
       return(paste("a", arm, "run did not finish every pulse"))
     native <- e$native[[arm]]
-    if (!identical(native$arm, arm)) return(paste("the", arm, "capture was not written by the", arm, "arm"))
+    # An R capture names its arm in a field, a Python capture in a one-cell table.
+    written_by <- if (is.data.frame(native$arm)) as.character(native$arm$arm) else native$arm
+    if (!identical(written_by, arm)) return(paste("the", arm, "capture was not written by the", arm, "arm"))
     if (engine == "ledgr" && !identical(as.character(native$run_id), planned[runs]))
       return(paste("the", arm, "capture is not the", arm, "arm's last run"))
     if (!identical(suite_control(native, bars, engine), expected))
