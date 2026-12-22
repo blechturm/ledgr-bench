@@ -203,6 +203,27 @@ cache <- arg("cache", "/tmp/ledgr-bench")
 dir.create(cache, recursive = TRUE, showWarnings = FALSE)
 rscript <- file.path(R.home("bin"), "Rscript")
 
+# The engines: ledgr and its peers. Every peer is compared with ledgr and with
+# nothing else. A peer is admitted by adding it here, to the image and to the
+# plan, and by a review.
+peers <- list(
+  pmwr = list(language = "R", package = "PMwR", adapter = "suite/r_peers/pmwr.R"),
+  quantstrat = list(language = "R", package = "quantstrat", adapter = "suite/r_peers/quantstrat.R"),
+  backtrader = list(language = "python", package = "backtrader", adapter = "suite/python/backtrader.py"),
+  bt = list(language = "python", package = "bt", adapter = "suite/python/bt.py"),
+  pybroker = list(language = "python", package = "lib-pybroker", adapter = "suite/python/pybroker.py"),
+  vectorbt = list(language = "python", package = "vectorbt", adapter = "suite/python/vectorbt.py"),
+  zipline = list(language = "python", package = "zipline-reloaded", adapter = "suite/python/zipline.py"),
+  ml4t = list(language = "python", package = "ml4t-backtest", adapter = "suite/python/ml4t.py"),
+  # An older ledgr release is a peer too: pinned by the commit of its tag and
+  # built like the measured ledgr. Its adapter reuses parts of the current one.
+  ledgr_v022 = list(language = "R", package = "ledgr", adapter = "suite/r_peers/ledgr_v022.R",
+    commit = "7539be452ad15f5ee39e408d14c25f83aa58389b", shares = "suite/ledgr.R"),
+  # The measured ledgr through its in-memory sweep, which keeps reduced
+  # outputs. It is compared with the measured ledgr's durable run only.
+  ledgr_sweep = list(language = "R", package = "ledgr", adapter = "suite/r_peers/ledgr_sweep.R",
+    measured = TRUE, shares = "suite/ledgr.R", reduced = TRUE))
+
 if (command == "reproduce") {
   # Replay a record from its manifest: the harness and ledgr are fetched by
   # the commits it names, never by a name or a current default.
@@ -310,27 +331,7 @@ site <- .libPaths()[1L]
 machine <- cpu()
 now_utc <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
-# The engines: ledgr and its peers. Every peer is compared with ledgr and with
-# nothing else. A peer is admitted by adding it here, to the image and to the
-# plan, and by a review.
-peers <- list(
-  pmwr = list(language = "R", package = "PMwR", adapter = "suite/r_peers/pmwr.R"),
-  quantstrat = list(language = "R", package = "quantstrat", adapter = "suite/r_peers/quantstrat.R"),
-  backtrader = list(language = "python", package = "backtrader", adapter = "suite/python/backtrader.py"),
-  bt = list(language = "python", package = "bt", adapter = "suite/python/bt.py"),
-  pybroker = list(language = "python", package = "lib-pybroker", adapter = "suite/python/pybroker.py"),
-  vectorbt = list(language = "python", package = "vectorbt", adapter = "suite/python/vectorbt.py"),
-  zipline = list(language = "python", package = "zipline-reloaded", adapter = "suite/python/zipline.py"),
-  ml4t = list(language = "python", package = "ml4t-backtest", adapter = "suite/python/ml4t.py"),
-  # An older ledgr release is a peer too: pinned by the commit of its tag and
-  # built like the measured ledgr. Its adapter reuses parts of the current one.
-  ledgr_v022 = list(language = "R", package = "ledgr", adapter = "suite/r_peers/ledgr_v022.R",
-    commit = "7539be452ad15f5ee39e408d14c25f83aa58389b", shares = "suite/ledgr.R"),
-  # The measured ledgr through its in-memory sweep, which keeps reduced
-  # outputs. It is compared with the measured ledgr's durable run only.
-  ledgr_sweep = list(language = "R", package = "ledgr", adapter = "suite/r_peers/ledgr_sweep.R",
-    measured = TRUE, shares = "suite/ledgr.R", reduced = TRUE))
-lock <- utils::read.csv(file.path(home, "docker", "packages.lock.csv"), colClasses = "character")
+lock <-utils::read.csv(file.path(home, "docker", "packages.lock.csv"), colClasses = "character")
 # The library an engine's package is loaded from: the measured ledgr's, a
 # pinned ledgr build's own, or the image's.
 builds <- new.env()
