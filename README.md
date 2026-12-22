@@ -14,12 +14,14 @@ Under construction. **No result here is a public performance claim.** A
 claim needs the complete suite and a reproducible report, both accepted
 under ledgr's [peer benchmark design](https://github.com/blechturm/ledgr/blob/release/v0.3.0/inst/design/rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md).
 
-ledgr is compared with eight engines on four synthetic workloads and a
+ledgr is compared with eight engines on five synthetic workloads and a
 small check workload, with one strategy, a moving-average crossover. The
 peers are [PMwR](https://cran.r-project.org/package=PMwR) and quantstrat in
 R, and backtrader, bt, PyBroker, vectorbt, zipline-reloaded and
-ml4t-backtest in Python. [suite/plan.md](suite/plan.md) gives their versions
-and workflows.
+ml4t-backtest in Python. Two more rows are ledgr itself: its release v0.2.2,
+from before the core was rewritten, and its in-memory sweep, which keeps
+less than a run. [suite/plan.md](suite/plan.md) gives the versions and
+workflows.
 
 What exists so far is agreement, not speed.
 [records/20261222-admitted-NOTE.md](records/20261222-admitted-NOTE.md) has

@@ -1,0 +1,30 @@
+{
+  "file": "500x1260.csv",
+  "sha256": "f6293562892af01254727cb8a0a8d056682800e9d9adbb11cb8fc46df33b3e11",
+  "rows": 630000,
+  "recipe": "suite/geometry.R",
+  "recipe_sha256": "52202ee369837afbf57ebf8650486e092a89f5fcf3f3d3cb71559126d5242299",
+  "transform": "none",
+  "producer": {
+    "requested": "a25ec6f2db04068c57702296d9deb8e6b6799ddf",
+    "commit": "a25ec6f2db04068c57702296d9deb8e6b6799ddf",
+    "source": "https://github.com/blechturm/ledgr",
+    "public": true,
+    "version": "0.3.0"
+  },
+  "environment": {
+    "image_key": "c4ba31bd04a485f29b1aac67c37950ff50b863270028f68d4a63e7579da873f6",
+    "lock_sha256": "1114471755069ce4d11a1757c01c124adf38ceb1d3dc9dbc06d1247830bc07df",
+    "snapshot": ["https://p3m.dev/cran/__linux__/noble/2026-10-28", "https://codeload.github.com/braverock/FinancialInstrument/tar.gz/98bcf09fc80e25611897404dcd59321ef67850ac", "https://p3m.dev/cran/__linux__/noble/2026-11-24", "https://codeload.github.com/braverock/blotter/tar.gz/dddb448f7a5d6eb63dfbe421ba80779e820a3601", "https://codeload.github.com/braverock/quantstrat/tar.gz/1114e4a1a8a3b68d2fb7a62b52d743cbc5e4b39f"],
+    "r": "R version 4.6.1 (2026-06-24)",
+    "platform": "x86_64-pc-linux-gnu",
+    "os": "Ubuntu 24.04.5 LTS",
+    "base_image": "rocker/r-ver:4.6.1@sha256:780bc87219250a6dfffef6c812999731986fd94d8d5f7e572d1157c923d1b4bb"
+  },
+  "cpu": {
+    "model": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "flags_sha256": "94724a35decd83919feb5322fed5779c231dfdd713f313a79aef1b4ca5998d2d"
+  },
+  "created_utc": "2026-12-22T20:01:01Z",
+  "note": "A new file made by the October recipe. The October files and their byte hashes were not kept."
+}

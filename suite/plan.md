@@ -122,6 +122,66 @@ None computes a fill, a price, a balance or a holding.
   costs it time and memory inside the clocks. Its portfolio rows are those
   of kind `bar`, and its fills are read in its own `fill_sequence` order.
 
+### Two more ledgr rows, added 2026-12-22
+
+At the maintainer's direction, before any timed run that includes them.
+
+- **ledgr v0.2.2** (`ledgr_v022`), the release before the core was
+  rewritten, pinned by the commit of its tag, `7539be45`, and built in the
+  image like the measured ledgr. It is the first point of the version
+  series: old ledgr, new ledgr and the peers measured by one method. It runs
+  the same strategy through the public API it had: `ledgr_run()` and
+  `ledgr_results()`, with the strategy's state returned as `state_update`
+  and features read through `ctx$vec`. Adapter:
+  `suite/r_peers/ledgr_v022.R`. It is compared with the measured ledgr like
+  any peer. v0.2.2 keeps no table of decisions, so its decisions are read
+  from its fills: the position after a fill, stated at the pulse before it.
+  For this row "same decisions" therefore adds nothing to "same fills". Its
+  averages are read at the sampled pulses with `ledgr_pulse_snapshot()`.
+- **ledgr sweep** (`ledgr_sweep`): the measured ledgr through
+  `ledgr_sweep()` with one candidate and
+  `ledgr_sweep_retention("completed", "closed")`. Nothing is stored; the
+  call keeps equity at every pulse and closed trades, and no fills, cash or
+  holdings. Adapter: `suite/r_peers/ledgr_sweep.R`. It is compared with the
+  same ledgr's durable run and with nothing else: equity at every pulse and
+  the realised result of every closed trade must agree within the balance
+  bound. Its clocks are shown beside the others as a row that keeps less. It
+  has no ratio against any engine, because no peer row keeps the same
+  reduced outputs.
+
+Disclosure: before this section was committed, both rows were run on 12x90
+in a throwaway store, with a development timing of each to test the
+commands. v0.2.2 gave the same trades and balances as the measured ledgr;
+the sweep gave the same equity and closed trades, with no difference at
+all. Nothing here was chosen from those runs.
+
+### How the engines are grouped
+
+Decided by the maintainer on 2026-12-22. Results are shown in two groups.
+ledgr's peers in the narrow sense are the event-driven engines: quantstrat,
+backtrader, bt, PyBroker, zipline-reloaded and ml4t-backtest. PMwR and
+vectorbt are shown as a reference class, measured the same way. The grouping
+changes nothing that is measured.
+
+### What each workflow leaves after a run
+
+As the adapters in this study use each engine, not a statement of what an
+engine could be configured to do.
+
+| Engine | In memory after the run | On disk after the run |
+| --- | --- | --- |
+| ledgr | fills, equity and cash per pulse | the run in its store: every fill, equity per pulse, and a run record with the hashes of the data and the configuration, from which positions can be rebuilt |
+| ledgr v0.2.2 | the same | the same kind of store, in its older format |
+| ledgr sweep | equity per pulse and closed trades | nothing |
+| PMwR | journal of trades, cash, wealth and positions per pulse | nothing |
+| quantstrat | transactions per instrument, account and portfolio tables | nothing |
+| backtrader | the broker's order notifications and the values the strategy recorded per bar | nothing |
+| bt | transactions, values, cash and positions per bar | nothing |
+| PyBroker | orders, portfolio and positions per bar | nothing |
+| vectorbt | order records, cash, value and assets per bar | nothing |
+| zipline-reloaded | its result table with transactions and positions | nothing beyond its input bundle |
+| ml4t-backtest | fills, portfolio state and holdings per bar | nothing |
+
 Environment: `docker/Dockerfile` with `docker/packages.lock.csv` for the R
 packages and one `docker/python/<peer>.lock` per Python peer.
 
@@ -132,8 +192,16 @@ packages and one `docker/python/<peer>.lock` per Python peer.
 | 12x90 (qualification only) | `inputs/12x90.csv` | 1 |
 | 10x7200 | `inputs/10x7200.csv` | 1 |
 | 1166x252 | `inputs/1166x252.csv` | 1 |
+| 500x1260 | `inputs/500x1260.csv` | 1 |
 | 20x23400 | `inputs/20x23400.csv` | 1 |
 | 12x90_N100 | `inputs/12x90.csv` | 100 |
+
+500x1260 was added on 2026-12-22 at the maintainer's direction, before any
+run on it: five hundred instruments over five years of daily bars, a common
+size for an equity study and an anchor of ledgr's October design. Like
+12x90 it uses the simulator's prices unchanged. A wider stress workload,
+1166x7200, is accepted and not yet built: one timed process per engine, its
+own limit, no ranking.
 
 Inputs are files with committed SHA-256 hashes, made once by
 `suite/geometry.R` (unchanged) from ledgr's public simulator with seed
@@ -206,6 +274,9 @@ No wider bound, percentage tolerance or exclusion of near ties.
 - **Same decisions only:** averages and decisions agree; something later
   differs. Absolute clocks are shown side by side, with no ratio.
 - **Classified residual:** averages or decisions differ.
+- **Same equity and closed trades:** for the sweep row only. Its equity at
+  every pulse and its closed trades agree with the same ledgr's durable run.
+  It keeps nothing else, so nothing else is compared. No ratio.
 
 PMwR 1.3-0 was "same decisions only": with `trade.at.open = TRUE` it filled
 at the open but its journal reported closes. No label is expected of 1.3-1
@@ -319,9 +390,9 @@ its own host, and keeps the result in its record.
 - 180 minutes in total for a window's timed runs. An attempt gets its 20
   minutes or what is left of the 180, whichever is less. A release run is
   one window: it names its release and there is one per release. The 180
-  minutes were set for ledgr and PMwR alone. Whether they hold for nine
-  engines is decided here, from how long the qualifications take, before any
-  timed run with the new peers.
+  minutes were set for ledgr and PMwR alone. Whether they hold for eleven
+  rows on five timed workloads is decided here, from how long the
+  qualifications take, before any timed run with the new peers.
 - No retry for a better number, no outlier removal. Failed, censored and
   unrun attempts stay in the record. In a release run, a block that was
   started once is not timed again without a stated correction.

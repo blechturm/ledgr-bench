@@ -31,6 +31,7 @@ workloads <- list(
   "12x90" = list(input = "12x90", lane = "dense", iterations = 1L),
   "10x7200" = list(input = "10x7200", lane = "scaling", iterations = 1L),
   "1166x252" = list(input = "1166x252", lane = "scaling", iterations = 1L),
+  "500x1260" = list(input = "500x1260", lane = "dense", iterations = 1L),
   "20x23400" = list(input = "20x23400", lane = "scaling", iterations = 1L),
   "12x90_N100" = list(input = "12x90", lane = "dense", iterations = 100L))
 
@@ -256,7 +257,8 @@ if (command == "reproduce") {
   # file. Where the record has both engines' outputs they are compared in
   # full; the hashes alone are used only where it has not.
   kept <- function(engine) any(file.exists(file.path(recorded, engine, c("cold_native.rds", "cold_fills.csv"))))
-  if (kept("ledgr") && kept(peer)) {
+  # A reduced-output engine is replayed by its hashes only.
+  if (kept("ledgr") && kept(peer) && !isTRUE(peers[[peer]]$reduced)) {
     status <- system2(rscript, c("--vanilla", shQuote(file.path(comparator, "suite", "replay.R")),
       paste0("--recorded=", shQuote(recorded)), paste0("--replay=", shQuote(file.path(out, "replay"))),
       paste0("--engines=ledgr,", peer),
@@ -319,14 +321,33 @@ peers <- list(
   pybroker = list(language = "python", package = "lib-pybroker", adapter = "suite/python/pybroker.py"),
   vectorbt = list(language = "python", package = "vectorbt", adapter = "suite/python/vectorbt.py"),
   zipline = list(language = "python", package = "zipline-reloaded", adapter = "suite/python/zipline.py"),
-  ml4t = list(language = "python", package = "ml4t-backtest", adapter = "suite/python/ml4t.py"))
+  ml4t = list(language = "python", package = "ml4t-backtest", adapter = "suite/python/ml4t.py"),
+  # An older ledgr release is a peer too: pinned by the commit of its tag and
+  # built like the measured ledgr. Its adapter reuses parts of the current one.
+  ledgr_v022 = list(language = "R", package = "ledgr", adapter = "suite/r_peers/ledgr_v022.R",
+    commit = "7539be452ad15f5ee39e408d14c25f83aa58389b", shares = "suite/ledgr.R"),
+  # The measured ledgr through its in-memory sweep, which keeps reduced
+  # outputs. It is compared with the measured ledgr's durable run only.
+  ledgr_sweep = list(language = "R", package = "ledgr", adapter = "suite/r_peers/ledgr_sweep.R",
+    measured = TRUE, shares = "suite/ledgr.R", reduced = TRUE))
 lock <- utils::read.csv(file.path(home, "docker", "packages.lock.csv"), colClasses = "character")
+# The library an engine's package is loaded from: the measured ledgr's, a
+# pinned ledgr build's own, or the image's.
+builds <- new.env()
+engine_library <- function(engine) {
+  if (engine == "ledgr" || isTRUE(peers[[engine]]$measured)) return(ledgr$library)
+  commit <- peers[[engine]]$commit
+  if (is.null(commit)) return(site)
+  if (is.null(builds[[commit]])) builds[[commit]] <- setup_ledgr(environment, cache, requested = commit, archive = NULL)
+  builds[[commit]]$library
+}
 engine_language <- function(engine) if (engine == "ledgr") "R" else peers[[engine]]$language
 engine_adapter <- function(engine) if (engine == "ledgr") "suite/ledgr.R" else peers[[engine]]$adapter
 python_lock <- function(peer) file.path("docker", "python", paste0(peer, ".lock"))
 # A peer's package version, read from the lock file its environment was built from.
 peer_version <- function(peer) {
   package <- peers[[peer]]$package
+  if (package == "ledgr") return(as.character(utils::packageVersion(package, lib.loc = engine_library(peer))))
   if (peers[[peer]]$language == "R") return(lock$version[lock$package == package])
   line <- grep(paste0("^", package, "=="), readLines(file.path(home, python_lock(peer))), value = TRUE)
   sub(" .*$", "", sub("^[^=]*==", "", line))
@@ -338,6 +359,8 @@ engine_version <- function(engine) {
   if (engine == "ledgr") return(ledgr$commit)
   version <- peer_version(engine)
   stopifnot(length(version) == 1L)
+  if (peers[[engine]]$package == "ledgr") return(paste(version,
+    if (isTRUE(peers[[engine]]$measured)) ledgr$commit else peers[[engine]]$commit))
   paste(version, if (peers[[engine]]$language == "R") lock$sha256[lock$package == peers[[engine]]$package] else
     sha256_text(file.path(home, python_lock(engine))))
 }
@@ -354,7 +377,7 @@ worker_call <- function(engine, name, input, out, trace) {
   token <- paste0("--launch=", sprintf("%.6f", as.numeric(Sys.time())))
   if (engine_language(engine) == "R") list(program = rscript, args = c("--vanilla",
     shQuote(file.path(home, "suite", "run.R")), common,
-    paste0("--library=", shQuote(if (engine == "ledgr") ledgr$library else site)), token)) else
+    paste0("--library=", shQuote(engine_library(engine))), token)) else
     list(program = file.path("/opt/ledgr-bench/py", engine, "bin", "python"),
       args = c(shQuote(file.path(home, "suite", "python", "run.py")), common, token))
 }
@@ -383,7 +406,8 @@ payload_identity <- function(engine, name, input_sha, trace) {
   # The whole image is the environment: its key covers the recipe, every lock
   # file and the declared image. Beyond it, only the files that run this engine.
   files <- if (engine_language(engine) == "R") c("suite/run.R", "suite/memory.R", "dense/native.R",
-    "dense/recipes.R", engine_adapter(engine)) else c("suite/python/run.py", engine_adapter(engine))
+    "dense/recipes.R", engine_adapter(engine), peers[[engine]]$shares) else
+    c("suite/python/run.py", engine_adapter(engine))
   c(list(engine = engine, version = engine_version(engine),
     image_key = environment$image_key, image_declared = image, base_image = environment$base_image,
     input_sha256 = input_sha, workload = name, launch = paste(launch_options(name, trace), collapse = " "),

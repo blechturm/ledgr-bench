@@ -8,7 +8,7 @@ suite_stamp <- function(x) {
   stamps[match(keys,unique_keys)]
 }
 suite_read <- function(path,arm="cold",engine="ledgr") {
-  if(engine %in% c("ledgr","pmwr","quantstrat")) {
+  if(engine %in% c("ledgr","pmwr","quantstrat") || startsWith(engine,"ledgr")) {
     out <- readRDS(file.path(path,paste0(arm,"_native.rds")))
   } else {
     files <- list.files(path,pattern=paste0("^",arm,"_.*[.]csv$"),full.names=TRUE)
@@ -111,6 +111,33 @@ suite_compare <- function(expected,actual,bars,engine="") {
     balance_bound=balance_bound,max_balance_difference=balance_difference,balance_agreement=balances,
     agreement=if(full) "same trades and balances" else if(!numeric || !discrete || !intent_ok) "classified residual" else "same decisions only",
     reason=if(full) "Scores, native fill order/quantities/prices/fees, full holdings and balances qualify" else if(!numeric) "Native score precision exceeds the fixed bound" else if(!intent_ok) "Native target-intent timelines differ" else if(!quantity) "Native execution sessions differ" else if(!price_ok) "Native reported execution prices differ" else if(!fill_keys) "Native within-pulse fill order differs" else "Native holdings or balances differ")
+}
+# A reduced-output run against the same ledgr's durable run: equity at every
+# pulse and the closed trades, within the balance bound. Nothing else is kept.
+suite_compare_reduced <- function(expected,actual,bars) {
+  u <- 2^-53
+  gamma <- function(k) k*u/(1-k*u)
+  fa <- expected$fills
+  H <- max(rowsum(as.numeric(suite_positions(expected,bars)>0),bars$ts_utc))
+  magnitude <- 1e7+sum(abs(fa$qty*fa$price))+sum(abs(fa$fee))+max(abs(expected$equity$equity-expected$equity$cash))
+  bound <- gamma(8*nrow(fa)+8*H+64)*magnitude
+  within <- function(a,b) all(abs(a-b) <= bound+8*u*pmax(abs(a),abs(b)))
+  ea <- as.numeric(expected$equity$equity)
+  eb <- as.numeric(actual$equity$equity)
+  pulses <- identical(expected$equity$ts_utc,actual$equity$ts_utc)
+  ta <- expected$closed_trades
+  tb <- actual$closed_trades
+  closes <- identical(suite_stamp(ta$close_ts_utc),suite_stamp(tb$close_ts_utc))
+  equity <- pulses && within(ea,eb)
+  trades <- closes && within(ta$realized_pnl,tb$realized_pnl)
+  data.frame(equity_pulses=length(ea),equity_agreement=equity,
+    max_equity_difference=if(pulses) max(abs(ea-eb)) else NA_real_,
+    closed_trades=nrow(ta),closed_trade_agreement=trades,
+    max_closed_trade_difference=if(closes && nrow(ta)) max(abs(ta$realized_pnl-tb$realized_pnl)) else NA_real_,
+    balance_bound=bound,
+    agreement=if(equity && trades) "same equity and closed trades" else "classified residual",
+    reason=if(equity && trades) "Equity at every pulse and closed trades agree; this workflow keeps no fills, cash or holdings" else
+      if(!equity) "Equity differs from the durable run" else "Closed trades differ from the durable run")
 }
 suite_coverage <- function(assignments,comparisons,executed) {
   do.call(rbind,lapply(names(executed),function(engine) {
@@ -267,10 +294,15 @@ suite_decision_control <- function(native) {
   rows <- function(x) if(is.null(x)) NULL else { rownames(x) <- NULL; x }
   digest::digest(list(scores=rows(native$scores),intent=rows(native$intent)),algo="sha256")
 }
-suite_control <- function(native,bars,engine,workflow="durable") {
+# ledgr's sweep keeps reduced outputs: equity at every pulse and closed
+# trades, and no fills, cash or holdings.
+suite_reduced <- function(engine) identical(engine,"ledgr_sweep")
+suite_control <- function(native,bars,engine,workflow=if(suite_reduced(engine)) "sweep" else "durable") {
   if(workflow=="durable") return(digest::digest(suite_financial(native,bars,engine),algo="sha256"))
   equity <- native$equity[c("ts_utc","equity")]
   equity$ts_utc <- suite_stamp(equity$ts_utc)
+  equity$equity <- as.numeric(equity$equity)
+  stopifnot(identical(equity$ts_utc,sort(unique(suite_stamp(bars$ts_utc)))),all(is.finite(equity$equity)))
   trades <- native$closed_trades[c("close_ts_utc","realized_pnl")]
   trades$close_ts_utc <- suite_stamp(trades$close_ts_utc)
   rownames(equity) <- rownames(trades) <- NULL

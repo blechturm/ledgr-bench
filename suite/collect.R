@@ -17,7 +17,9 @@ stopifnot(length(completed) == length(launches), !anyDuplicated(launches), !anyD
 bars <- read.csv(dense_arg("input"))
 pulses <- length(unique(bars$ts_utc))
 phases_required <- c("startup", "import", "input", "preparation", "cold", "retained", "warm", "validation")
-book_columns <- c("iteration", "run_id", "financial_identical", if (engine == "ledgr") c("status", "pulse_count"))
+# A durable ledgr run, of whatever version, leaves a run record; a sweep does not.
+durable <- startsWith(engine, "ledgr") && !suite_reduced(engine)
+book_columns <- c("iteration", "run_id", "financial_identical", if (durable) c("status", "pulse_count"))
 memory_columns <- c("phase", "rss_kb", "peak_kb", "children")
 
 # One process's evidence, as read from its folder.
@@ -55,13 +57,13 @@ refusal <- function(e, launch) {
       return(paste("the", arm, "book does not list the planned runs"))
     if (!identical(as.character(book$run_id), planned)) return(paste("the", arm, "runs are not the planned fresh runs"))
     if (!all(as.logical(book$financial_identical))) return(paste("the", arm, "runs differ from each other"))
-    if (engine == "ledgr" && (!all(book$status == "DONE") || !all(book$pulse_count == pulses)))
+    if (durable && (!all(book$status == "DONE") || !all(book$pulse_count == pulses)))
       return(paste("a", arm, "run did not finish every pulse"))
     native <- e$native[[arm]]
     # An R capture names its arm in a field, a Python capture in a one-cell table.
     written_by <- if (is.data.frame(native$arm)) as.character(native$arm$arm) else native$arm
     if (!identical(written_by, arm)) return(paste("the", arm, "capture was not written by the", arm, "arm"))
-    if (engine == "ledgr" && !identical(as.character(native$run_id), planned[runs]))
+    if (durable && !identical(as.character(native$run_id), planned[runs]))
       return(paste("the", arm, "capture is not the", arm, "arm's last run"))
     if (!identical(suite_control(native, bars, engine), expected))
       return(paste("the", arm, "results differ from the qualified results"))
@@ -89,7 +91,9 @@ for (i in seq_along(completed)) {
   wrong[["a short arm"]]$books$warm <- e$books$warm[-1L, , drop = FALSE]
   wrong[["a repeated run"]]$books$warm$run_id <- e$books$cold$run_id
   wrong[["a capture from the other arm"]]$native$warm <- e$native$cold
-  wrong[["a changed fill"]]$native$cold$fills$qty[1L] <- e$native$cold$fills$qty[1L] + 1
+  if (suite_reduced(engine)) wrong[["a changed fill"]]$native$cold$closed_trades$realized_pnl[1L] <-
+    e$native$cold$closed_trades$realized_pnl[1L] + 1 else
+    wrong[["a changed fill"]]$native$cold$fills$qty[1L] <- e$native$cold$fills$qty[1L] + 1
   wrong[["a book without its checks"]]$books$cold <- e$books$cold[c("iteration", "run_id")]
   wrong[["memory rows without figures"]]$memory <- e$memory["phase"]
   missed <- names(wrong)[!vapply(wrong, function(bad) nzchar(refusal(bad, launches[i])), logical(1L))]

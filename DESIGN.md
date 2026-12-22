@@ -355,6 +355,11 @@ Declined, with the reason:
 Not done, and due before a release record is published:
 
 - `reproduce` for a timing record.
+- A graded replay of a sweep record. It is replayed by its hashes only, so
+  on another CPU a difference in the last digit cannot be told from a real
+  one.
+- A review of the two ledgr rows added on 2026-12-22 (v0.2.2 and the sweep)
+  and of the table of what each workflow leaves after a run.
 - A check in CI of every manifest and input note in the repository, beyond
   the two records it replays.
 - ledgr's accepted peer design still asks for counterbalanced engine order,
