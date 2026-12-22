@@ -72,7 +72,9 @@ commands in that history are relative to the ledgr package root.
 
 - `bench.R`: the entry point.
 - `docker/`: the image recipe and the lock file of every package in it.
-- `inputs/`: the input files, their hashes and how each was made.
+- `inputs/`: the input files, their hashes and how each was made. The three
+  large ones are not committed: a run makes them again from the recorded
+  recipe and refuses a file that does not match its committed hash.
 - `suite/`: the harness. The ledgr and PMwR path runs on the current public
   ledgr API; the other peers' adapters are still the October ones.
 - `records/` and `reports/`: historical records and rendered reports,

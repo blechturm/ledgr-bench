@@ -18,6 +18,11 @@ jobs:
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench
           Rscript /bench/bench.R reproduce
           --record=/bench/records/20261222-pmwr-12x90-qualify-2
+      - name: Make a large input again and replay its record
+        run: >
+          docker run --rm -v "$PWD:/bench:ro" ledgr-bench
+          Rscript /bench/bench.R reproduce
+          --record=/bench/records/20261222-pmwr-10x7200-qualify-1
       - name: Qualify with the current harness
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench

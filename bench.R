@@ -75,9 +75,7 @@ github_commit <- function(ref) {
 
 # Resolve the requested name once, fetch exactly that commit, build and
 # install it into a library keyed by commit and lock file.
-setup_ledgr <- function(environment, cache) {
-  requested <- arg("ledgr")
-  archive <- arg("ledgr-archive")
+setup_ledgr <- function(environment, cache, requested = arg("ledgr"), archive = arg("ledgr-archive")) {
   if (is.null(archive)) {
     if (is.null(requested)) stop("give --ledgr=<tag|branch|commit> or --ledgr-archive=<file>")
     commit <- github_commit(requested)
@@ -119,13 +117,33 @@ setup_ledgr <- function(environment, cache) {
 }
 
 input_path <- function(name) file.path(home, "inputs", paste0(name, ".csv"))
-# Refuse an input whose bytes are not the committed ones.
-check_input <- function(name) {
+# An input is its committed hash. A committed file is read. A file too large
+# to commit is made again by its recorded recipe and producer, and is refused
+# unless its bytes hash to the committed value.
+input_file <- function(name, environment, cache) {
   sums <- readLines(file.path(home, "inputs", "SHA256SUMS"))
   expected <- sub(" .*$", "", sums[sub("^[0-9a-f]+ +", "", sums) == paste0(name, ".csv")])
-  actual <- sha256(input_path(name))
-  if (length(expected) != 1L || !identical(expected, actual)) stop("input ", name, ".csv does not match inputs/SHA256SUMS")
-  actual
+  if (length(expected) != 1L) stop("input ", name, ".csv is not in inputs/SHA256SUMS")
+  file <- input_path(name)
+  source <- "committed file"
+  if (!file.exists(file)) {
+    file <- file.path(cache, "inputs", paste0(name, ".csv"))
+    source <- "made again from its recipe"
+  }
+  if (!file.exists(file)) {
+    made <- jsonlite::fromJSON(file.path(home, "inputs", paste0(name, ".producer.json")))
+    producer <- setup_ledgr(environment, cache, requested = made$producer$commit, archive = NULL)
+    fresh <- file.path(tempfile("input_"), paste0(name, ".csv"))
+    status <- system2(rscript, c("--vanilla", shQuote(file.path(home, made$recipe)), shQuote(producer$library),
+      name, if (identical(made$transform, "scaling")) "scaling" else "plain", shQuote(fresh)))
+    if (status != 0L || !file.exists(fresh)) stop("input ", name, ".csv could not be made again")
+    if (!identical(sha256(fresh), expected)) stop("input ", name,
+      ".csv made again on this machine does not match inputs/SHA256SUMS")
+    dir.create(dirname(file), recursive = TRUE, showWarnings = FALSE)
+    stopifnot(file.copy(fresh, file))
+  }
+  if (!identical(sha256(file), expected)) stop("input ", name, ".csv does not match inputs/SHA256SUMS")
+  list(path = file, sha256 = expected, source = source)
 }
 
 cpu <- function() {
@@ -183,6 +201,12 @@ if (command == "reproduce") {
   # The record's file hashes now prove the commit its launcher only declared.
   for (file in names(manifest$harness$files)) if (!identical(sha256_text(file.path(old, file)), manifest$harness$files[[file]]))
     stop("harness commit ", commit, " does not contain the recorded ", file)
+  # An input too large to commit is made again and must hash as recorded.
+  input <- file.path(old, manifest$workload$input)
+  if (!file.exists(input)) {
+    made <- input_file(sub("[.]csv$", "", basename(input)), environment, cache)
+    stopifnot(identical(made$sha256, manifest$workload$input_sha256), file.copy(made$path, input))
+  }
   out <- arg("out", tempfile("replay_"))
   if (file.exists(out)) stop("output exists and is never overwritten: ", out)
   dir.create(out, recursive = TRUE)
@@ -193,11 +217,21 @@ if (command == "reproduce") {
     paste0("--payloads=", shQuote(tempfile("payloads_"))),
     paste0("--harness-commit=", commit), "--harness-dirty=false"))
   if (status != 0L) stop("the replayed run did not complete")
-  status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "replay.R")),
-    paste0("--recorded=", shQuote(recorded)), paste0("--replay=", shQuote(file.path(out, "replay"))),
-    paste0("--input=", shQuote(file.path(old, manifest$workload$input))), paste0("--out=", shQuote(out))))
-  if (status != 0L) stop("the replay comparison failed")
-  rows <- utils::read.csv(file.path(out, "replay_comparison.csv"))
+  if (all(file.exists(file.path(recorded, c("ledgr", "pmwr"), "cold_native.rds")))) {
+    status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "replay.R")),
+      paste0("--recorded=", shQuote(recorded)), paste0("--replay=", shQuote(file.path(out, "replay"))),
+      paste0("--input=", shQuote(input)), paste0("--out=", shQuote(out))))
+    if (status != 0L) stop("the replay comparison failed")
+    rows <- utils::read.csv(file.path(out, "replay_comparison.csv"))
+  } else {
+    # A large record keeps the hash of each engine's results, not the results.
+    # Equal hashes prove an exact replay; unequal ones cannot be graded.
+    replayed <- utils::read.csv(file.path(out, "replay", "controls.csv"))
+    same <- replayed$control == unlist(manifest$result$controls[replayed$engine])
+    rows <- data.frame(engine = replayed$engine, exact = same,
+      verdict = ifelse(same, "exact", "not identical, and the record keeps no outputs to bound the difference"))
+    utils::write.csv(rows, file.path(out, "replay_comparison.csv"), row.names = FALSE)
+  }
   machine <- cpu()
   same_cpu <- identical(machine$model, manifest$cpu$model) && identical(machine$flags_sha256, manifest$cpu$flags_sha256)
   label <- utils::read.csv(file.path(out, "replay", "comparison.csv"))$agreement
@@ -243,7 +277,8 @@ if (command == "inputs") {
 
 # qualify: run each engine's native workflow with tracing, check its
 # lifecycle, label the pair. Nothing here is a timing.
-input_sha <- check_input(workload$input)
+input <- input_file(workload$input, environment, cache)
+input_sha <- input$sha256
 id <- arg("id", paste0(format(Sys.time(), "%Y%m%d", tz = "UTC"), "-pmwr-", workload_name, "-qualify"))
 record <- file.path(arg("records", file.path(home, "records")), id)
 if (file.exists(record)) stop("record exists and is never overwritten: ", record)
@@ -296,7 +331,7 @@ for (engine in c("pmwr", "ledgr")) {
     next
   }
   call <- c("--vanilla", shQuote(file.path(home, "suite", "run.R")), paste0("--engine=", engine),
-    paste0("--input=", shQuote(input_path(workload$input))), paste0("--out=", shQuote(out)),
+    paste0("--input=", shQuote(input$path)), paste0("--out=", shQuote(out)),
     paste0("--library=", shQuote(if (engine == "ledgr") ledgr$library else site)), "--workflow=durable",
     paste0("--iterations=", workload$iterations), "--trace=true",
     paste0("--launch=", sprintf("%.6f", as.numeric(Sys.time()))))
@@ -331,7 +366,7 @@ complete <- all(vapply(attempts, function(a) a$status %in% c("complete", "reused
 result <- list(agreement = NA_character_, reason = "an engine did not complete", ratio_admissible = FALSE)
 if (complete) {
   status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "qualify.R")),
-    paste0("--shape=", workload_name), paste0("--input=", shQuote(input_path(workload$input))),
+    paste0("--shape=", workload_name), paste0("--input=", shQuote(input$path)),
     paste0("--ledgr=", shQuote(file.path(work, "ledgr"))), paste0("--pmwr=", shQuote(file.path(work, "pmwr"))),
     paste0("--out=", shQuote(record))), stdout = file.path(record, "qualify.stdout.txt"),
     stderr = file.path(record, "qualify.stderr.txt"))
@@ -363,7 +398,7 @@ write_json(list(schema = 1L, id = id, created_utc = format(Sys.time(), "%Y-%m-%d
   payloads = payload,
   environment = c(environment, list(image = image, image_is = "declared by the launcher")),
   workload = list(name = workload_name, runs_per_arm = workload$iterations,
-    input = paste0("inputs/", workload$input, ".csv"), input_sha256 = input_sha),
+    input = paste0("inputs/", workload$input, ".csv"), input_sha256 = input_sha, input_source = input$source),
   settings = as.list(settings),
   cpu = machine[c("model", "flags_sha256", "logical_cpus", "memory_kb", "kernel")],
   command = paste("Rscript bench.R", paste(commandArgs(TRUE), collapse = " ")),

@@ -4,9 +4,8 @@ Status: accepted by the maintainer on 2026-12-22. Drafted by Claude; Codex
 reviewed it twice, and round 2 returned PASS_AFTER_PATCHES with its three
 patches applied. "Compute once" was added afterwards and is not yet
 reviewed. Build steps 1 and 2 are done for 12x90. Of step 3, the four
-workloads are qualified on ledgr `a25ec6f2`; the memory sampler is not, and
-the three large inputs and their outputs are not published. Step 4 is not
-started.
+workloads are qualified on ledgr `a25ec6f2`; the memory sampler is not.
+Step 4 is not started.
 
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is
@@ -118,10 +117,13 @@ commit.
 
 ## Inputs
 
-- Inputs are files, not generators. Each input exists once as canonical
-  bytes with a committed SHA-256, and every run on every platform reads those
-  bytes. Small inputs are committed; larger ones are compressed and attached
-  to a tagged release of this repository.
+- An input is its bytes, fixed by a committed SHA-256, and every run on every
+  platform reads those bytes. Small inputs are committed. Changed 2026-12-22
+  at the maintainer's direction: an input too large to commit is not shipped.
+  It is made again in the image from its recorded recipe and producing ledgr
+  commit, and refused unless it hashes to the committed value. The hash, not
+  the generator, is what a run trusts; a machine where the file comes out
+  different stops with a clear message.
 - The October input files were not kept, and no byte hashes of them were
   recorded. The inputs here are therefore new files made by the October
   recipe, not recovered October files: ledgr's public simulator at a pinned
@@ -162,7 +164,10 @@ the October records.
 A record is one folder, `records/<id>/`, of ordinary committed files:
 `manifest.json`, every attempt with its outcome, the labels and decisive
 differences, the raw repetitions, memory phases and the installed-package
-list. Bulky native traces are kept as a named release artifact with a hash.
+list. A record whose engine outputs are too large to commit keeps the hash
+of each engine's results instead. Its replay is exact when the hashes are
+equal and fails otherwise: without the outputs, a difference on another CPU
+cannot be checked against the bounds.
 
 `manifest.json` is a small versioned index. It holds what varies per record:
 record ID, date, mode, reference or not, harness commit, ledgr name and hash,

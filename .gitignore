@@ -1,6 +1,6 @@
 results/
-# Too large to commit. Each is named by its hash, in inputs/SHA256SUMS or in
-# its record's manifest, and belongs in a release of this repository.
+# Too large to commit. An input is made again from its recipe and checked
+# against inputs/SHA256SUMS; a record keeps the hash of each engine's results.
 inputs/10x7200.csv*
 inputs/1166x252.csv*
 inputs/20x23400.csv*
