@@ -236,6 +236,35 @@ historical.
 The report reads one named record, offline. A report on an incomplete study
 says preliminary and keeps missing and non-equivalent rows visible.
 
+## What this repository is for
+
+Decided by the maintainer on 2026-12-22. This repository owns the scope,
+method and publication of the peer study; ledgr's own documents are to say
+so in one amendment, and until they do, ledgr's accepted peer design is
+history here, not a requirement.
+
+Three uses share one tool:
+
+- **A version series.** ledgr against itself, one point per release, on
+  workloads that never change. It starts at v0.2.2, so that the published
+  v0.2.2, PMwR and the current ledgr are measured by the same machinery; that
+  needs a second ledgr adapter for the v0.2.2 interface.
+- **A peer comparison.** ledgr and its peers, published. Peers are timed
+  once and reused, so a ledgr release adds only ledgr's own run. The page
+  that presents it is generated again at every release, grouped by kind of
+  engine: the event-driven engines are ledgr's peers; PMwR and vectorbt are
+  shown as a reference.
+- **Capability checks.** When ledgr gains a capability, it gets one
+  workload, ledgr alone at first, timed once as a baseline; after that the
+  series carries it. A peer comparison only where peers have the capability.
+
+The first published version is: the eight peers, the regular workloads
+including 500x1260, ledgr's sweep rows, a factual table of what each engine
+keeps after a run, and the generated page. A strategy with sizing and costs
+and a workload with instruments that enter and leave come after it.
+October's authoring comparison, its spot-FIFO rows and its 10- and 1000-run
+sessions are dropped.
+
 ## Release runs and development runs
 
 Agreed with the maintainer on 2026-12-22. The same tool serves both; the
