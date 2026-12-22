@@ -7,7 +7,7 @@
         "repetition":  1,
         "mode":  "qualify",
         "status":  "complete",
-        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-sampler-debug-pybroker-20261030\\1166x252_pybroker_01",
+        "directory":  "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-sampler-debug-pybroker-20261030\\1166x252_pybroker_01",
         "exit_code":  0,
         "power_plan":  "",
         "affinity":  65535,

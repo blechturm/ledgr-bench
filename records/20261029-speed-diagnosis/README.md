@@ -4,9 +4,9 @@ Source product891c23c8, common normalized500x1260 fixture. Full native outputs,
 profiles and sealed snapshot are retained at the absolute directories below;
 these compact CSVs are direct copies, not replacement timing samples.
 
-- First fork exposing cached durable reuse: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-speed-diagnosis-20261029-1
-- Fresh-ID profile and native controls: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-speed-diagnosis-20261029-fresh-1
-- Independent scratch rerun/diff: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-speed-diagnosis-20261029-fresh-scratch
+- First fork exposing cached durable reuse: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-speed-diagnosis-20261029-1
+- Fresh-ID profile and native controls: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-speed-diagnosis-20261029-fresh-1
+- Independent scratch rerun/diff: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-speed-diagnosis-20261029-fresh-scratch
 
 The completed diagnostic runner is archived at commit **7c6984e1**. Run the
 commands below from that source checkout with the pinned Python environment;
@@ -16,8 +16,8 @@ checks. No compatibility adapter is restored on a current product.
 Historical commands:
 
 ```powershell
-& 'C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe' 'C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/suite/python/diagnose.py' --out '<new-absolute-directory>'
-& 'C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe' 'C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/suite/python/diagnose.py' --out '<new-scratch-directory>' --check '<recorded-absolute-directory>'
+& 'C:/Users/<user>/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe' 'C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/suite/python/diagnose.py' --out '<new-absolute-directory>'
+& 'C:/Users/<user>/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe' 'C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/suite/python/diagnose.py' --out '<new-scratch-directory>' --check '<recorded-absolute-directory>'
 ```
 
 Checker reexecutes all three native adapters, compares their financial.csv

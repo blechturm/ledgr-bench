@@ -12,7 +12,7 @@ repeat/reset/output/time/memory requirements. Observe background activity;
 retain all repeats and spread. Do not certify absence of contention or
 rehabilitate historical invalid clocks. New policy: background_observed_v1.
 
-Executed probes (TEMP = C:/Users/maxth/AppData/Local/Temp):
+Executed probes (TEMP = C:/Users/<user>/AppData/Local/Temp):
 
 - memory.ps1 -SamplerMode hostwitness, output
   TEMP/ledgr-peer-guard-observed-host-probe-20261030-2: real idle R at both

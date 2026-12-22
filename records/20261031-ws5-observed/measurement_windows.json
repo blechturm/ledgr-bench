@@ -1,6 +1,6 @@
 {
   "r_sessions": {
-    "raw": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-r-sessions-measured-resumed-20261031",
+    "raw": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-r-sessions-measured-resumed-20261031",
     "session": {
       "mode": "measure",
       "elapsed_sec": 8203.7152094,
@@ -15,7 +15,7 @@
     }
   },
   "pybroker_sessions": {
-    "raw": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031",
+    "raw": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031",
     "session": {
       "mode": "measure",
       "elapsed_sec": 511.8594803,
@@ -30,7 +30,7 @@
     }
   },
   "paired_sessions": {
-    "raw": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-sessions-measured-20261031",
+    "raw": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-sessions-measured-20261031",
     "session": {
       "mode": "measure",
       "elapsed_sec": 603.038156,

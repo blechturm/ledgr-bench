@@ -17,7 +17,7 @@ and the concrete file-plan allocation. Five isolated process pairs per engine,
 cold/warm with all full results and fresh signals/books. Native classes own
 all fills/accounting. Core vectorbt1.2.0/Numba only; optional Rust/PRO absent.
 Raw captures remain under TEMP/ledgr-vectorbt-*; TEMP is
-C:/Users/maxth/AppData/Local/Temp. Common normalized inputs use the same
+C:/Users/<user>/AppData/Local/Temp. Common normalized inputs use the same
 public-simulation seed20260530 and fixed500x1260 fixture as the original suite.
 The required six-peer suite/105 denominator and outstanding WS4 repetitions
 are unchanged. New pair window precharges11200 seconds against the same14400

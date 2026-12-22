@@ -1,5 +1,5 @@
 installed source: 891c23c85d97cf193083ed266276efb090722b4d
-installed namespace: C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-timing-73e758c22c0c4e48a5c507282ccd6dd5/library/ledgr
+installed namespace: C:/Users/<user>/AppData/Local/Temp/ledgr-ws3-timing-73e758c22c0c4e48a5c507282ccd6dd5/library/ledgr
 configured R_ENABLE_JIT: 3
 observed JIT: 3
 R version 4.6.1 (2026-06-24 ucrt)

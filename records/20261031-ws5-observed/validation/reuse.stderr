@@ -4,7 +4,7 @@ During startup - Warning messages:
 3: Setting LC_MONETARY=C.UTF-8 failed 
 4: Setting LC_TIME=C.UTF-8 failed 
 duckdb is storing downloaded extensions and secrets under ~/.duckdb:
-i C:\Users\maxth/.duckdb
+i C:\Users\<user>/.duckdb
 This persists across sessions and is shared with the DuckDB CLI and other clients.
 i Run duckdb(shared_home = FALSE) to use a temporary directory instead.
 i See ?duckdb_storage for details and alternatives.

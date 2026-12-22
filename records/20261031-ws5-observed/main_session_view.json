@@ -1,7 +1,7 @@
 {
   "retained_first_window": "ledgr-peer-ws5-main-sessions-measured-20261031",
-  "R_window": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-r-sessions-measured-resumed-20261031",
-  "Python_window": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031",
+  "R_window": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-r-sessions-measured-resumed-20261031",
+  "Python_window": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031",
   "R_session": {
     "mode": "measure",
     "elapsed_sec": 8203.7152094,

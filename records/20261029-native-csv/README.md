@@ -31,7 +31,7 @@ Execution before promotion: public CSV and the prior data.frame route seal
 identical hashes/counts on12x90. The current all-nine native scratch at
 TEMP/ledgr-native-csv-scratch-1 has an empty exact diff against frozen native
 outputs. Financial/record/insufficient-repeat/prior-cash/DONE-run guts pass in
-TEMP/ledgr-native-csv-guts-1. TEMP is C:/Users/maxth/AppData/Local/Temp.
+TEMP/ledgr-native-csv-guts-1. TEMP is C:/Users/<user>/AppData/Local/Temp.
 Runner/checker are the existing suite/run_suite.ps1 and suite/check.R;
 no new collector, record schema or temporary benchmark harness is introduced.
 

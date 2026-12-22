@@ -5,7 +5,7 @@ runtime was committed at a9de6427; product891c23c8, fixed normalized500x1260
 input, seed20260530, all nine workflows and five repetitions unchanged.
 The runner was called with -Mode measure -Lane dense
 -PriorLaneSeconds11800 -DenseBudgetSeconds21600 and new output
-C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-final-a9de6427.
+C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-final-a9de6427.
 
 The live guard stopped the first ledgr process when an unrelated Rscript.exe
 PID54756,parent22040 appeared. Its process metadata is in the failure JSON;

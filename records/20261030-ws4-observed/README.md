@@ -32,10 +32,10 @@ suite_cold/suite_warm,1260 actual state/returned rows and positive native
 sweep times. Extra recovery and export are untimed; required outputs are timed.
 
 Full raw native/memory evidence:
-C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-observed-3e3fe561.
+C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-observed-3e3fe561.
 Qualification/scratch: TEMP/ledgr-peer-guard-final-native-scratch-20261030;
 guts: TEMP/ledgr-peer-guard-final-native-guts-20261030. TEMP is
-C:/Users/maxth/AppData/Local/Temp. Collection uses existing suite/check.R
+C:/Users/<user>/AppData/Local/Temp. Collection uses existing suite/check.R
 with this --records directory, --qualification set to that scratch,
 --measurement set to the raw window, --controls set to
 records/20261029-cut3-clock-controls/headline_controls.rds, --inputs set to

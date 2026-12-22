@@ -1,7 +1,7 @@
 [
   {
     "id": "10x7200_ledgr_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_01",
     "timing_sha256": "b9a73392cd1dd54e9c763dcfe08589f58e8fb488579e4bc5c86928e1d5686d1c",
     "phases_sha256": "b1d3e89f10a659ec36f48211c55936b25183e6839d29611f454ecd0d27ce8bd6",
     "timing": [
@@ -33,7 +33,7 @@
   },
   {
     "id": "10x7200_ledgr_ephemeral_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_ephemeral_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_ephemeral_01",
     "timing_sha256": "d51feb366bb51c9fb9b1a4b6c190d8a02f3b5502e59b6a3a64219388f320b898",
     "phases_sha256": "0dee749e91ee12164aef654108bf20fe5a5b3f9024c6282ecd0306944c49f1b9",
     "timing": [
@@ -65,7 +65,7 @@
   },
   {
     "id": "10x7200_ledgr_spot_fifo_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_spot_fifo_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_spot_fifo_01",
     "timing_sha256": "0137aca373a35c55b422a1e7d14e116b217a3b832216020178e84d142e3f9f33",
     "phases_sha256": "5e8683d80b829bc331e70b463e0cf67974ec135a52a59d79cbcd160b7642547b",
     "timing": [
@@ -97,7 +97,7 @@
   },
   {
     "id": "10x7200_pmwr_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_pmwr_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_pmwr_01",
     "timing_sha256": "f522dacc45298f46dd93b0a786b0fe4e99ea1e6ba94b439fec557bd3ba1681b2",
     "phases_sha256": "437bcf81d7035f767802e7c76fa3cb9865393d444442c25475b76348135a477c",
     "timing": [
@@ -129,7 +129,7 @@
   },
   {
     "id": "10x7200_backtrader_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_backtrader_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_backtrader_01",
     "timing_sha256": "dda706b470b00aa2ab399635be5a527e833ad8f86c4d21a49875151afa079470",
     "phases_sha256": "8e2a531a6ef13977bcf2a9df7c108518294355f551157a9a6e39e96daecfb8a9",
     "timing": [
@@ -159,7 +159,7 @@
   },
   {
     "id": "1166x252_ledgr_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_01",
     "timing_sha256": "3d10e109954c41506c31e67d4d5830ddb37610c2f7c263f2d408a44a880144db",
     "phases_sha256": "c5e4bd3fe234fbd8dba4e7d184b0d854a22e1902cbd0bfc74c86b666b8715655",
     "timing": [
@@ -191,7 +191,7 @@
   },
   {
     "id": "1166x252_ledgr_ephemeral_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_ephemeral_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_ephemeral_01",
     "timing_sha256": "c4ac0f1b4f1fe1b5d29c5977004f05a0ed854032b9ddc49d4c40c706af84c70a",
     "phases_sha256": "d215f1659bb57f49d4b9cafc33cf430f2485c3d4db80ef807a4031bc1b01ddc5",
     "timing": [
@@ -223,7 +223,7 @@
   },
   {
     "id": "1166x252_ledgr_spot_fifo_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_spot_fifo_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_spot_fifo_01",
     "timing_sha256": "cecc4f080fd505041d38e78b1f573c8876baa54f2af3b4b36fd282d73bfa4bcd",
     "phases_sha256": "c9a6c904783183572c4dc3368305311be1e650049bacdb5cc57aa77feafb88a9",
     "timing": [
@@ -255,7 +255,7 @@
   },
   {
     "id": "1166x252_pmwr_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_pmwr_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_pmwr_01",
     "timing_sha256": "b91841c3f31f1b996f97f2f49e62c287934a250c906db554760cdc327d59c5ad",
     "phases_sha256": "c569115a14a5d6652ee2c1d60cae77d71fdcfa6cd705503d2ccbe69b5dac2157",
     "timing": [
@@ -287,7 +287,7 @@
   },
   {
     "id": "1166x252_pybroker_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_pybroker_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_pybroker_01",
     "timing_sha256": "798a01d3e78a4737f26fd432bb39c692498638efa128a6442bd0d1f713c403f9",
     "phases_sha256": "8930266c7fc8cfbe9c1d7880ea1454e882db208c70f3d01f0ae1940f5c1dd869",
     "timing": [
@@ -317,7 +317,7 @@
   },
   {
     "id": "20x23400_ledgr_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_01",
     "timing_sha256": "56c4796876adc36963fb96be791ba9cd6f616c59a052f85fe1d5ac243e0c4bba",
     "phases_sha256": "3dc74dd3e3fc563e0e9c05d330d1da1f7595c5856fb9be8019a9a7c7fa5db677",
     "timing": [
@@ -349,7 +349,7 @@
   },
   {
     "id": "20x23400_ledgr_ephemeral_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_ephemeral_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_ephemeral_01",
     "timing_sha256": "8edacbf016f740e431feb48d19b111d19f744e3d8a61ae69813bc239979ca95e",
     "phases_sha256": "b4c506b25c43f2f3b07d946310c54298cf582570325248614e08899a95db3991",
     "timing": [
@@ -381,7 +381,7 @@
   },
   {
     "id": "20x23400_ledgr_spot_fifo_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_spot_fifo_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_spot_fifo_01",
     "timing_sha256": "5c020bd9da3e3759ba53290b9d303f0cf8abdcd4bfb0400cdf57f95256ddd60b",
     "phases_sha256": "07b7dad34d15016b85053f4d63a20c34f54302136fef9575d862f9cf9d405162",
     "timing": [
@@ -413,7 +413,7 @@
   },
   {
     "id": "20x23400_backtrader_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_backtrader_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_backtrader_01",
     "timing_sha256": "87a2addd330972c7be5eb56fa7f4ea15b808655bc29e4c0b58a5f5178497f2b1",
     "phases_sha256": "749eddb1fba20049ed4d9ad98ad1b127052295384c25aad7a82687051a65a4d9",
     "timing": [
@@ -443,7 +443,7 @@
   },
   {
     "id": "20x23400_pybroker_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_pybroker_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_pybroker_01",
     "timing_sha256": "a279456bea62d559a5aeb641712ba4c7902942c69be8906ad667ec3772e488f5",
     "phases_sha256": "04da3e336c889095d179ce6eb56eae25c19c14afd4e17d7344ba2bc5af273bad",
     "timing": [
@@ -473,7 +473,7 @@
   },
   {
     "id": "1166x7200_ledgr_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_01",
     "timing_sha256": "c0a834697231e19d82762574f0ac5143f8f1714f156d1fbd4c833ac8e5cd0d81",
     "phases_sha256": "152cfb01a12069b6d1a70e52a0942e1df74ac4a71e87639a58879b5ff08e012b",
     "timing": [
@@ -505,7 +505,7 @@
   },
   {
     "id": "1166x7200_ledgr_ephemeral_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_ephemeral_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_ephemeral_01",
     "timing_sha256": "d5e1905f42ea6b96d404a72f59141aab1554c33f9c32ee43d1c0388cd7ef7389",
     "phases_sha256": "392d08120db5403ead6509322f92e392d69a04daf09d2c7f8a1a9f39758eb056",
     "timing": [
@@ -537,7 +537,7 @@
   },
   {
     "id": "1166x7200_ledgr_spot_fifo_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_spot_fifo_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_spot_fifo_01",
     "timing_sha256": "9094d2f0c264673c079e552663d7b8eb0c6443204d2a6e46e668c3a953b3b69c",
     "phases_sha256": "a3bf0623053ad9ea0e7aa4702d1bac07c604efa44946d9df50dcf06d0239f2ef",
     "timing": [
@@ -569,7 +569,7 @@
   },
   {
     "id": "1166x7200_backtrader_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_backtrader_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_backtrader_01",
     "timing_sha256": "93644dc3d6b03b7fe3c67660e0a9a63ae4f6af3a30e9c9ff6df96ba95b62b979",
     "phases_sha256": "79f752e97af2e9420e0f09eb006d075eedbc11252466f45825b9e012def6cc41",
     "timing": [
@@ -599,7 +599,7 @@
   },
   {
     "id": "1166x7200_pybroker_01",
-    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_pybroker_01",
+    "raw_directory": "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_pybroker_01",
     "timing_sha256": "ced3767147ce22ccf0b2da370f7d5f81eb9f0e65573de5c4ec4c4311c6885c99",
     "phases_sha256": "11032f931bfcb7a0a126d5fa53c435ab19aff05a6858248ebfbd463bdf3c72f7",
     "timing": [

@@ -26,16 +26,16 @@ none of its clocks are promoted into the corrected record.
 ## Reproduction and inspection
 
 Full native captures and raw sampler logs:
-C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-headline-bbfdba14
-Qualification: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-corrected-qualification-3
-Fresh close scratch: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-close-scratch
-Close guts: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-close-guts
-Memory/guard witness: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-host-memory-witness
+C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-headline-bbfdba14
+Qualification: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-corrected-qualification-3
+Fresh close scratch: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-close-scratch
+Close guts: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-close-guts
+Memory/guard witness: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-host-memory-witness
 
 Current-source checker (absolute paths; use a new scratch/gut directory):
 
 ```powershell
-& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla "C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/suite/check.R" --records=C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/records/20261029-ws4-headline --inputs=C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs
+& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla "C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/suite/check.R" --records=C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/records/20261029-ws4-headline --inputs=C:/Users/<user>/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs
 ```
 
 Add --scratch=<new-directory> to execute all nine small native cold/warm

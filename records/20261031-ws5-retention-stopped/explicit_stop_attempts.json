@@ -10,7 +10,7 @@
         "completed_cold":  0,
         "completed_warm":  0,
         "status":  "unrun_after_executor_requested_stop",
-        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-stop-control-20261031\\12x90_N10_pmwr_01",
+        "directory":  "C:\\Users\\<user>\\AppData\\Local\\Temp\\ledgr-peer-ws5-stop-control-20261031\\12x90_N10_pmwr_01",
         "exit_code":  -1,
         "power_plan":  "",
         "affinity":  0,

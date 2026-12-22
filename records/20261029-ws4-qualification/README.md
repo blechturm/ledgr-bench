@@ -7,10 +7,10 @@ false equivalence, wrong record selection, omitted peer, actual prior-cash
 reuse and actual completed-run reuse. The separate real128MiB child witness
 also detects omitted attribution and deliberately wrong CPU affinity.
 
-Native record: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-corrected-qualification-3
-Scratch: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-final-scratch
-Guts: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-corrected-guts
-Memory/guard witness: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-host-memory-witness
+Native record: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-corrected-qualification-3
+Scratch: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-final-scratch
+Guts: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-corrected-guts
+Memory/guard witness: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-host-memory-witness
 
 prior_lane_budget.csv charges7928 seconds before the corrected headline
 window against the same14400-second lane budget. It includes named controller

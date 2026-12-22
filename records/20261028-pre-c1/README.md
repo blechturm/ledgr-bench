@@ -54,7 +54,7 @@ Reproduce from the current checkout using run_timing.ps1 with a new -Out and
 validation does not rerun clocks:
 
 ```powershell
-& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/timing_check.R --records=C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/records/20261028-pre-c1 --gut
+& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/timing_check.R --records=C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/records/20261028-pre-c1 --gut
 ```
 
 No baseline ratio is interpreted until a receiving cut checks exact native
