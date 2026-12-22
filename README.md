@@ -42,6 +42,8 @@ docker run --rm -v "$PWD:/bench" ledgr-bench \
 The run resolves the name to a commit, builds that ledgr inside the
 container, runs both engines on the committed input file, and writes a
 record under `records/`. Qualification checks agreement and never times.
+An engine's results are stored once and reused while nothing that decides
+them has changed, so a new ledgr commit reruns ledgr only.
 [DESIGN.md](DESIGN.md) states what a record promises and
 [suite/plan_pmwr_slice.md](suite/plan_pmwr_slice.md) is the plan the runs
 follow.

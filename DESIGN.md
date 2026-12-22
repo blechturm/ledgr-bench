@@ -2,8 +2,8 @@
 
 Status: accepted by the maintainer on 2026-12-22. Drafted by Claude; Codex
 reviewed it twice, and round 2 returned PASS_AFTER_PATCHES with its three
-patches applied. Build steps 1 and 2 are done for 12x90; steps 3 and 4 are
-not.
+patches applied. "Compute once" was added afterwards and is not yet
+reviewed. Build steps 1 and 2 are done for 12x90; steps 3 and 4 are not.
 
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is
@@ -42,10 +42,31 @@ general peer orchestrator.
   and labels the pair: same trades and balances, same decisions only, or a
   named residual. It never times.
 - `measure` needs a completed `qualify` for the same workload, inputs,
-  engines, ledgr commit, harness commit and image. The label does not block
+  engines, ledgr commit, engine files and image. The label does not block
   timing. It decides only whether a ratio may be shown: a same-decisions-only
   pair, such as ledgr and PMwR 1.3-0 today, gets absolute clocks side by side
   and no ratio.
+
+## Compute once
+
+Added 2026-12-22 at the maintainer's direction: evidence is not produced
+again when nothing that decides it has changed.
+
+- Each engine's work on a workload has an identity: the engine and its exact
+  version (a ledgr commit, a peer's package version), the image, the input
+  hash, the workload, the settings, the CPU, and the hashes of the files that
+  run that engine. An edit elsewhere in the repository does not change it.
+- Results made under an identity are stored under its hash and reused. A new
+  ledgr commit therefore reruns ledgr only; the peers' stored results are
+  compared with it. A record says for each engine whether its results were
+  computed for it or reused, and from which record.
+- Timings follow the same rule, with the host added to the identity: CPU,
+  kernel, container engine version and the CPUs and memory given to the
+  container. A peer is timed once per identity in a reserved window. Its
+  cost: clocks shown side by side can come from different sessions, so each
+  carries its date and host, and a changed host identity means timing again.
+- `reproduce` is the exception. A replay is somebody checking, so it always
+  computes again.
 
 ## Reference platform
 

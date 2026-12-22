@@ -102,15 +102,25 @@ exactly. A deliberately changed fill must be detected.
 - **Warm:** another run (100 for N100) in the same process on the prepared
   input, with a new experiment, a new ledgr run ID, and the same outputs.
   Indicators are recomputed.
-- Five fresh processes per engine and workload. Odd repetitions run ledgr
-  first, even repetitions PMwR first.
+- Five fresh processes per engine and workload, each engine in its own
+  block. An engine is timed once per identity (see "Compute once" in
+  [DESIGN.md](../DESIGN.md)) and not again for a later ledgr commit.
 - Report median, minimum and maximum. Tracing and checks are outside clocks.
 - ledgr keeps its default DuckDB threads; math libraries run single-threaded
   (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`);
   `TZ=UTC`. The CPUs and memory given to the container are recorded.
 
 Timed runs need a completed qualification for the same workload, inputs,
-ledgr commit, harness commit and image.
+ledgr commit, engine files and image.
+
+Correction, 2026-12-22, before any timed run and at the maintainer's
+direction: engines are no longer run again when nothing that decides their
+output has changed. Two rules changed. Repetitions no longer alternate which
+engine runs first, because a peer timed earlier is not timed again beside a
+new ledgr commit; clocks from different sessions carry their date and host.
+And a qualification is tied to the files that run an engine, not to the
+harness commit, so an unrelated edit does not force a rerun. This touches no
+existing qualification: the two 12x90 records stand.
 
 ## Memory
 

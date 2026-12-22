@@ -189,6 +189,8 @@ if (command == "reproduce") {
   status <- system2(rscript, c(shQuote(file.path(old, "bench.R")), "qualify",
     paste0("--ledgr=", manifest$ledgr$commit), paste0("--workload=", manifest$workload$name),
     "--id=replay", paste0("--records=", shQuote(out)), paste0("--cache=", shQuote(cache)),
+    # A replay always computes again: an empty store, so nothing is reused.
+    paste0("--payloads=", shQuote(tempfile("payloads_"))),
     paste0("--harness-commit=", commit), "--harness-dirty=false"))
   if (status != 0L) stop("the replayed run did not complete")
   status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "replay.R")),
@@ -249,9 +251,50 @@ dir.create(record, recursive = TRUE)
 work <- tempfile("qualify_")
 dir.create(work)
 site <- .libPaths()[1L]
+machine <- cpu()
+# An engine's outputs are decided by what this lists and by nothing else. They
+# are computed once per identity, stored under its hash, and reused after that.
+payloads <- arg("payloads", file.path(cache, "payloads"))
+payload_files <- c("cold_native.rds", "warm_native.rds", "environment.txt")
+payload_identity <- function(engine) {
+  files <- c("suite/run.R", "dense/native.R", "dense/recipes.R",
+    if (engine == "ledgr") "suite/ledgr.R" else "suite/r_peers/pmwr.R")
+  c(list(engine = engine,
+    version = if (engine == "ledgr") ledgr$commit else unname(utils::installed.packages()["PMwR", "Version"]),
+    base_image = environment$base_image, lock_sha256 = environment$lock_sha256,
+    input_sha256 = input_sha, workload = workload_name, runs_per_arm = workload$iterations,
+    workflow = "durable", trace = "true", settings = paste0(names(settings), "=", settings, collapse = ";"),
+    cpu_model = machine$model, cpu_flags_sha256 = machine$flags_sha256),
+    lapply(stats::setNames(files, files), function(file) sha256_text(file.path(home, file))))
+}
+payload_key <- function(identity) {
+  temp <- tempfile()
+  on.exit(unlink(temp))
+  writeLines(paste0(names(identity), "=", unlist(identity)), temp)
+  sha256(temp)
+}
 attempts <- list()
+payload <- list()
 for (engine in c("pmwr", "ledgr")) {
   out <- file.path(work, engine)
+  identity <- payload_identity(engine)
+  key <- payload_key(identity)
+  stored <- file.path(payloads, paste0(engine, "-", key))
+  if (file.exists(file.path(stored, "payload.json"))) {
+    meta <- jsonlite::fromJSON(file.path(stored, "payload.json"), simplifyVector = FALSE)
+    for (file in payload_files) if (!identical(sha256(file.path(stored, file)), meta$files[[file]]))
+      stop("the stored payload is damaged: ", file.path(stored, file))
+    dir.create(out)
+    stopifnot(file.copy(file.path(stored, payload_files), out))
+    dir.create(file.path(record, engine))
+    stopifnot(file.copy(file.path(stored, payload_files), file.path(record, engine)))
+    attempts[[engine]] <- list(id = paste0(workload_name, "_", engine, "_qualify"), engine = engine,
+      workload = workload_name, mode = "qualify", status = "reused", payload = key,
+      computed_for = meta$computed_for, computed_utc = meta$created_utc)
+    payload[[engine]] <- list(key = key, source = "reused", computed_for = meta$computed_for,
+      computed_utc = meta$created_utc, identity = identity, files = meta$files)
+    next
+  }
   call <- c("--vanilla", shQuote(file.path(home, "suite", "run.R")), paste0("--engine=", engine),
     paste0("--input=", shQuote(input_path(workload$input))), paste0("--out=", shQuote(out)),
     paste0("--library=", shQuote(if (engine == "ledgr") ledgr$library else site)), "--workflow=durable",
@@ -267,12 +310,24 @@ for (engine in c("pmwr", "ledgr")) {
     wall_sec_untimed = round(proc.time()[["elapsed"]] - started), command = paste("Rscript", paste(call, collapse = " ")))
   if (attempts[[engine]]$status == "complete") {
     dir.create(file.path(record, engine))
-    stopifnot(file.copy(file.path(out, c("cold_native.rds", "warm_native.rds", "environment.txt")),
-      file.path(record, engine)))
+    stopifnot(file.copy(file.path(out, payload_files), file.path(record, engine)))
+    # Stored under a temporary name first, so a stopped copy is never reused.
+    created <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    hashes <- lapply(stats::setNames(payload_files, payload_files), function(file) sha256(file.path(out, file)))
+    partial <- paste0(stored, ".partial-", Sys.getpid())
+    dir.create(partial, recursive = TRUE)
+    stopifnot(file.copy(file.path(out, payload_files), partial))
+    write_json(list(schema = 1L, key = key, identity = identity, files = hashes, computed_for = id,
+      created_utc = created, wall_sec_untimed = attempts[[engine]]$wall_sec_untimed),
+      file.path(partial, "payload.json"))
+    stopifnot(file.rename(partial, stored))
+    attempts[[engine]]$payload <- key
+    payload[[engine]] <- list(key = key, source = "computed for this record", computed_for = id,
+      computed_utc = created, identity = identity, files = hashes)
   }
 }
 write_json(unname(attempts), file.path(record, "attempts.json"))
-complete <- all(vapply(attempts, function(a) a$status == "complete", logical(1L)))
+complete <- all(vapply(attempts, function(a) a$status %in% c("complete", "reused"), logical(1L)))
 result <- list(agreement = NA_character_, reason = "an engine did not complete", ratio_admissible = FALSE)
 if (complete) {
   status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "qualify.R")),
@@ -297,7 +352,6 @@ not_reference <- c(
   "the harness was read from a mounted folder; its commit is declared, not verified",
   "the image is not published; its identifier is declared by the launcher",
   if (!ledgr$public) "the ledgr commit is not in the public repository")
-machine <- cpu()
 writeLines(machine$flags, file.path(record, "cpu_flags.txt"))
 write_json(list(schema = 1L, id = id, created_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
   mode = "qualify", status = if (complete) "complete" else "failed",
@@ -306,6 +360,7 @@ write_json(list(schema = 1L, id = id, created_utc = format(Sys.time(), "%Y-%m-%d
   plan = list(path = "suite/plan_pmwr_slice.md", sha256 = sha256_text(file.path(home, "suite", "plan_pmwr_slice.md"))),
   ledgr = ledgr[c("requested", "commit", "source", "public", "version", "archive_sha256_observed")],
   peers = list(PMwR = unname(utils::installed.packages()["PMwR", "Version"])),
+  payloads = payload,
   environment = c(environment, list(image = image, image_is = "declared by the launcher")),
   workload = list(name = workload_name, runs_per_arm = workload$iterations,
     input = paste0("inputs/", workload$input, ".csv"), input_sha256 = input_sha),
