@@ -97,7 +97,8 @@ commands in that history are relative to the ledgr package root.
   correction. The other October scripts in `suite/` and `dense/` are
   history and are not used by `bench.R`.
 - `records/`: the folders named `20261222-rows-*` are the current
-  qualifications, made in the image this commit builds.
+  qualifications, made in the image this commit builds; where a row has a
+  record ending in `-2`, that one is current.
   `20261222-admitted-*` are the eight peers on five workloads before the two
   ledgr rows and 500x1260 were added, and `20261222-peers-*` the same before
   four adapters were corrected.

@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "id": "20261222-rows-pybroker-500x1260-2",
+  "created_utc": "2026-12-22T22:33:22Z",
+  "mode": "qualify",
+  "status": "complete",
+  "failure": null,
+  "reference": false,
+  "not_reference_because": ["the harness was read from a mounted folder; its commit is declared, not verified", "the image is not published; its identifier is declared by the launcher"],
+  "harness": {
+    "repository": "https://github.com/blechturm/ledgr-bench",
+    "commit": "6cba184346f2809cfc61f32de59b8c77c1c8c61a",
+    "commit_is": "declared by the launcher",
+    "uncommitted_changes": "false",
+    "files": {
+      "bench.R": "75bd626b75de799c106eed5b28bfdbd5f16a3974618553eddc2da4eff83c513e",
+      "dense/native.R": "fb946366a879decfd19e9876f310fec7637761cc1184ec507912dbf1337be35f",
+      "dense/recipes.R": "d78d9d3e4507d58e220da7659ba608d3f7133f834f96fbceb8106f7156c6f246",
+      "docker/Dockerfile": "4b6019e04dbee4abc9213cfe47e34aed1514de389a1f803c0c69ef8893ad8902",
+      "docker/install.R": "8c90c47f69134c16cc952f546eb88d784678de5609003c7a7f1bb4384494bb53",
+      "docker/packages.lock.csv": "1114471755069ce4d11a1757c01c124adf38ceb1d3dc9dbc06d1247830bc07df",
+      "docker/python/backtrader.in": "4a810c87a794cad08c5ab4aed97dfdfb8fe8682b305bd88a056dfc56881a7361",
+      "docker/python/backtrader.lock": "497e7ce434de7b08473875f7db3db82fc4e2874bb9e6cdb2d9e3ecdcf2d1a47c",
+      "docker/python/bt.in": "47cadcc0935ca5b2efe3140bff124d5a762f10bf0b8d86a197688d711212592f",
+      "docker/python/bt.lock": "353387bbce82dbf6888a37c95d8899ef74da3d476395c8cdbe48afeef9fd4ceb",
+      "docker/python/install.sh": "ee2d1c4783bd11646ee8f6f9524ec3095cadeac5f2cceec81ad03f17f7dba50a",
+      "docker/python/lock.sh": "8e46ebe7296aac730a44c61c67456cf2e9b6778cf9fc0a783eb33560fa62064b",
+      "docker/python/ml4t.in": "d21ebcd203e332350e633ce9d86601887ef5080f79227c22b3fdfac2baef28ca",
+      "docker/python/ml4t.lock": "40094a5319d0e0cfc442bfc2d10f1db3f9a6aaf5bb9e2ff599922a68c7de51bc",
+      "docker/python/pybroker.in": "c5dbaae69afba919d2e3d89f9649dbd60fe3dc4cfd6605d0759e213f39e46906",
+      "docker/python/pybroker.lock": "4fb7c52b9dc26f5300add40c4a6f647b2d5f71f6aace8bda14798fe328139c8f",
+      "docker/python/vectorbt.in": "900d835af343143ff71f048b5de8c2090ea537e2cab4753974fb05fdc2740921",
+      "docker/python/vectorbt.lock": "212a1b3730045588c231f2401dd33aad68e9a203123b41a5dfc4e27e60955dde",
+      "docker/python/zipline.in": "6119cd0b92036ea73822ed522d1321c368afd0d05915abe20570f5f80eb23b2a",
+      "docker/python/zipline.lock": "33673eb104bb39c2447c87516dd1e74702a567426880161efac00a24510ff317",
+      "suite/collect.R": "8e62f902de65fb8d0854228bf41c727a384fed3b5ff6b4bb4417c22c76376e33",
+      "suite/geometry.R": "52202ee369837afbf57ebf8650486e092a89f5fcf3f3d3cb71559126d5242299",
+      "suite/ledgr.R": "e41d2d07f53c1455cc53034690acd3c5ce60f248f50d6d655e752907fdc2e4e6",
+      "suite/memory_check.R": "05b08df0212233a4f77ad4a8a29cf086e965b46539fe2f8191a7a07361188eba",
+      "suite/memory.R": "4aee5d08c547f6678758c2e274193717cd15e50766ab2aaa63174484913357db",
+      "suite/plan.md": "bb58509b6ae37b7a673a281c115b5d9c83f6f0d05f1e929dc4783e66eef98b36",
+      "suite/python/backtrader.py": "47e79c977e282eebb742a54fa59bcbf0a38ea568c713188cd671110454dd8a67",
+      "suite/python/bt.py": "8ccaac75f7b4654b34205f6ebdfc7904fa17fdfd2fc5adb83b935828dfeeb11d",
+      "suite/python/ml4t.py": "b782e28b068e3bc8a0a1424a3c0f3e9d3e2545f473d97b782a667c735ede0b90",
+      "suite/python/pybroker.py": "63632f6e2e1f1584b110997d770c990288230587231d7fb3b9330145fa922eb1",
+      "suite/python/record_io.py": "e3c94252fa6a206a2a7f812161bdffe77c25a67374248e03e2f722fc7c403256",
+      "suite/python/run.py": "51d91d98fb7075dce7776832ddeb1f45ec48394e553285686f002d96d2a6f931",
+      "suite/python/vectorbt_check.py": "d3c31fd6d77affa43574e1bb54f8ef9b5b1380f6eaadb95e97f6ff975dca6a0b",
+      "suite/python/vectorbt.py": "d7c8ce853476c2323221bf3010b483d7d6523f710938b3b0bc8203012f49f01b",
+      "suite/python/zipline.py": "e9abfa8ac7e2e0442fc2fbc9b3f4f5a6134d9f3471b8eccdfc40dd7de26c9595",
+      "suite/qualify.R": "647bdaf86ad832b2c227eea7ba96897924b434352aa540cde60ddf20b97bd788",
+      "suite/r_peers/ledgr_sweep.R": "ed2b0bebb9031b368bdf5afcd5eb6fcc07d5bc736df543dffda1245a16279a29",
+      "suite/r_peers/ledgr_v022.R": "334b767f68b2acdc795066bbf68a62d2e82db99542b8cfc0d533b9896201e123",
+      "suite/r_peers/pmwr.R": "8bf53b88f8060ba08fb36a607bd140952735623360b6e1694632c47a5008ef45",
+      "suite/r_peers/quantstrat.R": "506e5e807af903d4fbf8ecde04704308ddcf4e8f338f6eac9897796cd919fa89",
+      "suite/records.R": "385a795be9079b3658184da5c0f3b25eea45978b469df9743837bf4afe950fe2",
+      "suite/replay.R": "402224d62b0c1305a914f78d968e0d03af5797933c9700994e115166cce4e670",
+      "suite/run.R": "a622aa9ff7f535401860520624d697807e427b6814706f369f2197f5c4194d6c"
+    }
+  },
+  "plan": {
+    "path": "suite/plan.md",
+    "sha256": "bb58509b6ae37b7a673a281c115b5d9c83f6f0d05f1e929dc4783e66eef98b36"
+  },
+  "ledgr": {
+    "requested": "f40f158eb1397686e823b330451f5f1274a4bfe8",
+    "commit": "f40f158eb1397686e823b330451f5f1274a4bfe8",
+    "source": "https://github.com/blechturm/ledgr",
+    "public": true,
+    "version": "0.3.0",
+    "archive_sha256_observed": "d5c2f364408566ef848e1d73494f1f889f0f5ccd698b969f274d1aba3550b734"
+  },
+  "peer": "pybroker",
+  "peers": {
+    "pybroker": "2.0.4"
+  },
+  "payloads": {
+    "pybroker": {
+      "key": "d913bad89ea6c29cc14914f3b46b51a28f44d1e08917e6c7d4d40c5a9d4733f4",
+      "source": "computed for this record",
+      "computed_for": "20261222-rows-pybroker-500x1260-2",
+      "computed_utc": "2026-12-22T22:33:05Z",
+      "identity": {
+        "engine": "pybroker",
+        "version": "2.0.4 4fb7c52b9dc26f5300add40c4a6f647b2d5f71f6aace8bda14798fe328139c8f",
+        "image_key": "1fbde1937649aa62b24efc05e0e6edd8e9bccdb2f8fe4b9d6d3c0379c9db9d74",
+        "image_declared": "sha256:3d7e43973c17ea941b9abdc1f495e91af37f7e90e8dd0c5b01ac1eaaf32226d9",
+        "base_image": "rocker/r-ver:4.6.1@sha256:780bc87219250a6dfffef6c812999731986fd94d8d5f7e572d1157c923d1b4bb",
+        "input_sha256": "f6293562892af01254727cb8a0a8d056682800e9d9adbb11cb8fc46df33b3e11",
+        "workload": "500x1260",
+        "launch": "--workflow=durable --iterations=1 --trace=true",
+        "launcher": "3b75b73d145ae155051d1fdc6f07118df16f74087cf48feecba6c547b3edccca",
+        "settings": "TZ=UTC;OMP_NUM_THREADS=1;OPENBLAS_NUM_THREADS=1;MKL_NUM_THREADS=1;NUMEXPR_NUM_THREADS=1;NUMBA_NUM_THREADS=1;PYTHONHASHSEED=0;PYTHONDONTWRITEBYTECODE=1",
+        "cpu_model": "12th Gen Intel(R) Core(TM) i9-12900K",
+        "cpu_flags_sha256": "94724a35decd83919feb5322fed5779c231dfdd713f313a79aef1b4ca5998d2d",
+        "suite/python/run.py": "51d91d98fb7075dce7776832ddeb1f45ec48394e553285686f002d96d2a6f931",
+        "suite/python/pybroker.py": "63632f6e2e1f1584b110997d770c990288230587231d7fb3b9330145fa922eb1"
+      },
+      "files": {
+        "cold_fills.csv": "844fe9f8e89db18950768b22c84cb4939a4f6a060788850e6a4bfca9498a41aa",
+        "cold_equity.csv": "d07515f74e0a281c35a6be582f4f6a4ee6a5762d559900a90b253ac3297aee63",
+        "cold_holdings.csv": "318aa1c83c1672f617e459cb39412bdc0a9ce5fe5966b46e33da0ccc47df2e9b",
+        "cold_arm.csv": "4abd6fb6661c3ee9eb45e49fa29e228899c39f52ba48858e872e762a4784cfa9",
+        "warm_fills.csv": "844fe9f8e89db18950768b22c84cb4939a4f6a060788850e6a4bfca9498a41aa",
+        "warm_equity.csv": "d07515f74e0a281c35a6be582f4f6a4ee6a5762d559900a90b253ac3297aee63",
+        "warm_holdings.csv": "318aa1c83c1672f617e459cb39412bdc0a9ce5fe5966b46e33da0ccc47df2e9b",
+        "warm_arm.csv": "55acfb4e9172632091d96084bbb25658fb9035df781afe6174b2294aed1ba782",
+        "cold_books.csv": "229c4d2cd3622709f9b2a1088d781235bf11536bcdbef57ace72d91c35692356",
+        "warm_books.csv": "971e703ecef24b6b29e5ecdf09f20f0a0a38ae1bc08d606cc0b4a1dbb0d68123",
+        "environment.txt": "6329bf998f5c61ac3d0345be9f725681e4dcb439cf4603f8f42143bdf0aa95c2",
+        "cold_intent.csv": "7cb6bfde788a7143c1898d2ae4836e1dd7b6b729a1bfc67177e031415c058785",
+        "cold_scores.csv": "c8ae725bdabafa038bc38f75f59c1cbcc1320e06302cdb4455653e8d6a38d0fd"
+      }
+    },
+    "ledgr": {
+      "key": "45436a9e368db8672948704a7e511e5e665b20996a07e2ef6fcb125607e8c141",
+      "source": "reused",
+      "computed_for": "20261222-rows-pmwr-500x1260-1",
+      "computed_utc": "2026-12-22T20:36:26Z",
+      "identity": {
+        "engine": "ledgr",
+        "version": "f40f158eb1397686e823b330451f5f1274a4bfe8",
+        "image_key": "1fbde1937649aa62b24efc05e0e6edd8e9bccdb2f8fe4b9d6d3c0379c9db9d74",
+        "image_declared": "sha256:3d7e43973c17ea941b9abdc1f495e91af37f7e90e8dd0c5b01ac1eaaf32226d9",
+        "base_image": "rocker/r-ver:4.6.1@sha256:780bc87219250a6dfffef6c812999731986fd94d8d5f7e572d1157c923d1b4bb",
+        "input_sha256": "f6293562892af01254727cb8a0a8d056682800e9d9adbb11cb8fc46df33b3e11",
+        "workload": "500x1260",
+        "launch": "--workflow=durable --iterations=1 --trace=true",
+        "launcher": "3b75b73d145ae155051d1fdc6f07118df16f74087cf48feecba6c547b3edccca",
+        "settings": "TZ=UTC;OMP_NUM_THREADS=1;OPENBLAS_NUM_THREADS=1;MKL_NUM_THREADS=1;NUMEXPR_NUM_THREADS=1;NUMBA_NUM_THREADS=1;PYTHONHASHSEED=0;PYTHONDONTWRITEBYTECODE=1",
+        "cpu_model": "12th Gen Intel(R) Core(TM) i9-12900K",
+        "cpu_flags_sha256": "94724a35decd83919feb5322fed5779c231dfdd713f313a79aef1b4ca5998d2d",
+        "suite/run.R": "a622aa9ff7f535401860520624d697807e427b6814706f369f2197f5c4194d6c",
+        "suite/memory.R": "4aee5d08c547f6678758c2e274193717cd15e50766ab2aaa63174484913357db",
+        "dense/native.R": "fb946366a879decfd19e9876f310fec7637761cc1184ec507912dbf1337be35f",
+        "dense/recipes.R": "d78d9d3e4507d58e220da7659ba608d3f7133f834f96fbceb8106f7156c6f246",
+        "suite/ledgr.R": "e41d2d07f53c1455cc53034690acd3c5ce60f248f50d6d655e752907fdc2e4e6"
+      },
+      "files": {
+        "cold_native.rds": "7871b1f46beca5a6b2bd1907a9944daf8ae48401a1b990a36112ca76d33bd493",
+        "warm_native.rds": "d31cfad124c554741aaa61d70ba85669bd81fc948bdf340d574d6a8218ea0be7",
+        "cold_books.csv": "a693bda1487f721cfbcacaac06d538fb71e97baab276e1a4b86efb841fcc41f7",
+        "warm_books.csv": "305bf3a79245d0e68636e87fd44f7e68a021a8254958a11a3adcae483d17895c",
+        "environment.txt": "73838705bfaf48697cc29686bfe72b93745818a3970c441fd6c4a9f352cd8b85"
+      }
+    }
+  },
+  "environment": {
+    "image_key": "1fbde1937649aa62b24efc05e0e6edd8e9bccdb2f8fe4b9d6d3c0379c9db9d74",
+    "lock_sha256": "1114471755069ce4d11a1757c01c124adf38ceb1d3dc9dbc06d1247830bc07df",
+    "snapshot": ["https://p3m.dev/cran/__linux__/noble/2026-10-28", "https://codeload.github.com/braverock/FinancialInstrument/tar.gz/98bcf09fc80e25611897404dcd59321ef67850ac", "https://p3m.dev/cran/__linux__/noble/2026-11-24", "https://codeload.github.com/braverock/blotter/tar.gz/dddb448f7a5d6eb63dfbe421ba80779e820a3601", "https://codeload.github.com/braverock/quantstrat/tar.gz/1114e4a1a8a3b68d2fb7a62b52d743cbc5e4b39f"],
+    "r": "R version 4.6.1 (2026-06-24)",
+    "platform": "x86_64-pc-linux-gnu",
+    "os": "Ubuntu 24.04.5 LTS",
+    "base_image": "rocker/r-ver:4.6.1@sha256:780bc87219250a6dfffef6c812999731986fd94d8d5f7e572d1157c923d1b4bb",
+    "image": "sha256:3d7e43973c17ea941b9abdc1f495e91af37f7e90e8dd0c5b01ac1eaaf32226d9",
+    "image_is": "declared by the launcher"
+  },
+  "workload": {
+    "name": "500x1260",
+    "runs_per_arm": 1,
+    "input": "inputs/500x1260.csv",
+    "input_sha256": "f6293562892af01254727cb8a0a8d056682800e9d9adbb11cb8fc46df33b3e11",
+    "input_source": "file in the checkout"
+  },
+  "settings": {
+    "TZ": "UTC",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "NUMBA_NUM_THREADS": "1",
+    "PYTHONHASHSEED": "0",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "cpu": {
+    "model": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "flags_sha256": "94724a35decd83919feb5322fed5779c231dfdd713f313a79aef1b4ca5998d2d",
+    "logical_cpus": 24,
+    "memory_kb": 32736772,
+    "kernel": "5.15.167.4-microsoft-standard-WSL2"
+  },
+  "command": "Rscript bench.R qualify --ledgr=f40f158eb1397686e823b330451f5f1274a4bfe8 --workload=500x1260 --peer=pybroker --id=20261222-rows-pybroker-500x1260-2 --cache=/cache --harness-commit=6cba184346f2809cfc61f32de59b8c77c1c8c61a --harness-dirty=false --image=sha256:3d7e43973c17ea941b9abdc1f495e91af37f7e90e8dd0c5b01ac1eaaf32226d9",
+  "result": {
+    "agreement": "same decisions only",
+    "reason": "Native within-pulse fill order differs",
+    "ratio_admissible": false,
+    "controls": {
+      "ledgr": "b400c18c04bafae6546fa6606603117cda0f1f87b5854d600eb71cff69ef1e87",
+      "pybroker": "90b834d1ecf22de3f8972918dee2a4fa1f38445317520ea36cbf1f93a6cf4ad2"
+    },
+    "decision_controls": {
+      "ledgr": "a7a9d70b2e20ff3831473dbb02aa813107ef889015427f7c00ceec0504c9e851",
+      "pybroker": "9c615c66d5f31de89efb30466212a5e7a0b78a5056d085baec42402c1c938c49"
+    }
+  }
+}

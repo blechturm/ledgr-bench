@@ -1,0 +1,24 @@
+[
+  {
+    "id": "12x90_N100_ml4t_qualify",
+    "engine": "ml4t",
+    "workload": "12x90_N100",
+    "mode": "qualify",
+    "payload": "d57005e7633da8243a6e5fd334efefa36b9f99bdb579736a3d59eee135eef907",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 9,
+    "command": "python '/bench/suite/python/run.py' --engine=ml4t --input='/bench/inputs/12x90.csv' --out='/tmp/Rtmpv2m7hl/qualify_1561d42a0/ml4t' --workflow=durable --iterations=100 --trace=true --launch=1797978942.371384"
+  },
+  {
+    "id": "12x90_N100_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90_N100",
+    "mode": "qualify",
+    "payload": "d8d93afee56252af9f192944e56462fe0f0cdef8c161dc09c629f73a756f00c9",
+    "status": "reused",
+    "computed_for": "20261222-rows-pmwr-12x90_N100-1",
+    "computed_utc": "2026-12-22T21:06:25Z"
+  }
+]

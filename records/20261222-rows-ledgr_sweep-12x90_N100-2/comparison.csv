@@ -1,0 +1,2 @@
+"shape","reference","engine","equity_pulses","equity_agreement","max_equity_difference","closed_trades","closed_trade_agreement","max_closed_trade_difference","balance_bound","agreement","reason","ratio_admissible"
+"12x90_N100","ledgr","ledgr_sweep",90,TRUE,0,51,TRUE,0,1.12911010743377e-06,"same equity and closed trades","Equity at every pulse and closed trades agree; this workflow keeps no fills, cash or holdings",FALSE

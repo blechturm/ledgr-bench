@@ -1,0 +1,1 @@
+QUALIFIED 500x1260: same equity and closed trades (Equity at every pulse and closed trades agree; this workflow keeps no fills, cash or holdings)
