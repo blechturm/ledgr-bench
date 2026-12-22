@@ -49,8 +49,15 @@ suite_holdings <- function(fills, times, ids) {
     qty = as.numeric(t(held)))
 }
 
-# Qualification evidence, never timed: ledgr's recorded decision targets and
-# its feature values at every pulse, read through public inspection.
+# The pulses whose averages are read: all of them up to 200 pulses; beyond
+# that the first 20, the last, and 180 spaced evenly between. Fixed by the
+# plan before any run, because ledgr reads them one pulse at a time.
+suite_sample <- function(pulses) if (pulses <= 200L) seq_len(pulses) else
+  unique(c(1:20, as.integer(round(seq(21, pulses, length.out = 180L)))))
+
+# Qualification evidence, never timed: ledgr's recorded decision targets at
+# every pulse and its feature values at the sampled pulses, read through
+# public inspection.
 suite_trace <- function(prepared, bt, holdings, opening_cash) {
   d <- as.data.frame(ledgr_results(bt, "diagnostics"))
   d <- d[d$stage == "decision", c("ts_utc", "instrument_id", "target", "position_before")]
@@ -59,12 +66,20 @@ suite_trace <- function(prepared, bt, holdings, opening_cash) {
   at <- match(key(holdings), key(d))
   stopifnot(nrow(d) == nrow(holdings), !anyNA(at),
     identical(as.numeric(d$position_before[at]), holdings$qty))
-  scores <- do.call(rbind, lapply(seq_along(times), function(i) {
+  chosen <- suite_sample(length(times))
+  read <- do.call(rbind, lapply(chosen, function(i) {
     pulse <- ledgr_pulse_snapshot(prepared$snapshot, universe = prepared$ids, ts_utc = times[i],
       features = suite_features(), cash = opening_cash, asset_state = suite_state())
     data.frame(ts_utc = times[i], instrument_id = prepared$ids,
       fast = as.numeric(pulse$fast[prepared$ids]), slow = as.numeric(pulse$slow[prepared$ids]))
   }))
+  scores <- data.frame(ts_utc = rep(times, each = length(prepared$ids)),
+    instrument_id = rep(prepared$ids, length(times)), fast = NA_real_, slow = NA_real_)
+  at <- match(key(read), key(scores))
+  stopifnot(!anyNA(at))
+  scores$fast[at] <- read$fast
+  scores$slow[at] <- read$slow
+  scores$sampled <- rep(seq_along(times) %in% chosen, each = length(prepared$ids))
   scores$target <- as.numeric(d$target[match(key(scores), key(d))])
   stopifnot(!anyNA(scores$target))
   scores

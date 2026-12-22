@@ -14,8 +14,9 @@ controls <- list()
 for (engine in names(directories)) {
   cold <- suite_read(directories[[engine]], "cold", engine)
   warm <- suite_read(directories[[engine]], "warm", engine)
-  fields <- intersect(c("fills", "equity", "holdings", "scores", "intent"),
-    names(cold)[!vapply(cold, is.null, logical(1L))])
+  # Averages and decision targets are read in the cold run only.
+  fields <- Reduce(intersect, list(c("fills", "equity", "holdings", "scores", "intent"),
+    names(cold)[!vapply(cold, is.null, logical(1L))], names(warm)[!vapply(warm, is.null, logical(1L))]))
   # A second, independent run in the same process must reproduce the first.
   diff <- dense_diff(cold[fields], warm[fields], engine)
   write.csv(diff, file.path(out, paste0(engine, "_cold_warm_diff.csv")), row.names = FALSE)

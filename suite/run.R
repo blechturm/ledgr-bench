@@ -41,9 +41,11 @@ for (arm in c("cold","warm")) {
     reused <- engine=="ledgr" && arm=="warm" && identical(dense_arg("gut"),"reuse")
     run_label <- if(arm=="warm" && identical(dense_arg("gut"),"completed")) "suite_cold" else paste0("suite_",arm)
     if(iterations>1L) run_label <- paste0(run_label,"_",sprintf("%04d",iteration))
+    # Decisions and averages are read once per process: the cold arm's last run.
+    traced <- identical(dense_arg("trace"),"true") && arm=="cold" && iteration==iterations
     result <- if(reused) suite_run(prepared,trace=FALSE,opening_cash=prior_cash,run_id=run_label) else
-      if(engine=="ledgr") suite_run(prepared,trace=identical(dense_arg("trace"),"true"),workflow=workflow,run_id=run_label) else
-      suite_run(prepared,trace=identical(dense_arg("trace"),"true"))
+      if(engine=="ledgr") suite_run(prepared,trace=traced,workflow=workflow,run_id=run_label) else
+      suite_run(prepared,trace=traced)
     if(engine=="ledgr") {
       if(workflow=="durable") stopifnot(result$identity$pulse_count==nrow(result$equity)) else
         stopifnot(result$identity$t_engine>0,result$identity$returned_pulses==nrow(result$equity))

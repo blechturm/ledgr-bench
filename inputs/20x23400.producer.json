@@ -1,0 +1,29 @@
+{
+  "file": "20x23400.csv",
+  "sha256": "92cea242308848661e167d45e6ecae510c86bc35ecc1e205db50a5e402a349ce",
+  "rows": 468000,
+  "recipe": "suite/geometry.R",
+  "recipe_sha256": "52202ee369837afbf57ebf8650486e092a89f5fcf3f3d3cb71559126d5242299",
+  "transform": "scaling",
+  "producer": {
+    "requested": "a25ec6f2db04068c57702296d9deb8e6b6799ddf",
+    "commit": "a25ec6f2db04068c57702296d9deb8e6b6799ddf",
+    "source": "https://github.com/blechturm/ledgr",
+    "public": true,
+    "version": "0.3.0"
+  },
+  "environment": {
+    "lock_sha256": "4199d3d6756e66b18c23f1d68cb85ad344579f4b55fe1362bb71cc2081b2f5b1",
+    "snapshot": "https://p3m.dev/cran/__linux__/noble/2026-10-28",
+    "r": "R version 4.6.1 (2026-06-24)",
+    "platform": "x86_64-pc-linux-gnu",
+    "os": "Ubuntu 24.04.5 LTS",
+    "base_image": "rocker/r-ver:4.6.1@sha256:780bc87219250a6dfffef6c812999731986fd94d8d5f7e572d1157c923d1b4bb"
+  },
+  "cpu": {
+    "model": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "flags_sha256": "94724a35decd83919feb5322fed5779c231dfdd713f313a79aef1b4ca5998d2d"
+  },
+  "created_utc": "2026-12-22T00:18:14Z",
+  "note": "A new file made by the October recipe. The October files and their byte hashes were not kept."
+}

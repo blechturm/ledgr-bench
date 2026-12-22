@@ -65,6 +65,17 @@ Two adapter projections are disclosed, because ledgr has no table for them:
   pulse at a time, and its decision targets from
   `ledgr_results(bt, "diagnostics")`. Qualification only; never timed.
 
+Correction, 2026-12-22, accepted by the maintainer before any run on the
+three large inputs: averages are compared at a fixed sample of pulses, not
+at all of them. Reading one pulse takes ledgr 0.3 to 1 second, so all pulses
+of 20x23400 would take over three hours per run. The sample is every pulse
+up to 200 pulses; beyond that the first 20 pulses, the last, and 180 spaced
+evenly between (`suite_sample` in `suite/ledgr.R`). It depends on the pulse
+count only. Decision targets, fills, holdings, cash and equity are still
+compared at every pulse. Averages and targets are read in one run per
+engine process, the cold arm's last, not in every run. 12x90 has 90 pulses
+and is still compared in full; its two records stand.
+
 ## Bounds
 
 Fixed in `suite/records.R` (`suite_compare`), unchanged from October.

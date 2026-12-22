@@ -61,10 +61,15 @@ suite_compare <- function(expected,actual,bars,engine="") {
   u <- 2^-53
   gamma <- function(k) k*u/(1-k*u)
   bound <- gamma(8*length(unique(bars$ts_utc))+64)*max(1,abs(bars$close))
-  mask <- identical(unname(is.na(as.matrix(a[c("fast","slow")]))),unname(is.na(as.matrix(b[c("fast","slow")]))))
-  delta <- max(abs(as.matrix(a[c("fast","slow")])-as.matrix(b[c("fast","slow")])),na.rm=TRUE)
-  numeric <- mask && all(abs(as.matrix(a[c("fast","slow")])-as.matrix(b[c("fast","slow")])) <= bound+8*u*pmax(abs(as.matrix(a[c("fast","slow")])),abs(as.matrix(b[c("fast","slow")]))),na.rm=TRUE)
-  stopifnot(!any(is.infinite(as.matrix(a[c("fast","slow")]))),!any(is.infinite(as.matrix(b[c("fast","slow")]))))
+  # Averages are compared at the pulses the reference read; all of them unless it says otherwise.
+  s <- if("sampled" %in% names(a)) a$sampled else rep(TRUE,nrow(a))
+  stopifnot(!anyNA(s),any(s))
+  A <- as.matrix(a[s,c("fast","slow")])
+  B <- as.matrix(b[s,c("fast","slow")])
+  mask <- identical(unname(is.na(A)),unname(is.na(B)))
+  delta <- max(abs(A-B),na.rm=TRUE)
+  numeric <- mask && all(abs(A-B) <= bound+8*u*pmax(abs(A),abs(B)),na.rm=TRUE)
+  stopifnot(!any(is.infinite(A)),!any(is.infinite(B)))
   observed <- actual$intent
   if(is.null(observed) && all(c("enter","exit") %in% names(b))) {
     observed <- b[b$enter==1 | b$exit==1,c("ts_utc","instrument_id","enter")]
@@ -80,7 +85,7 @@ suite_compare <- function(expected,actual,bars,engine="") {
   target <- as.numeric(events$target[findInterval(key(a),key(events))])
   intent_ok <- identical(as.numeric(a$target[a$ts_utc<tail(times,1L)]),target[a$ts_utc<tail(times,1L)])
   above <- function(x) is.finite(x$fast) & is.finite(x$slow) & x$fast>x$slow
-  discrete <- mask && identical(above(a),above(b))
+  discrete <- mask && identical(above(a)[s],above(b)[s])
   fa <- expected$fills
   fb <- actual$fills
   fill_keys <- identical(keys(fa),keys(fb))
@@ -99,7 +104,8 @@ suite_compare <- function(expected,actual,bars,engine="") {
   balance_difference <- max(abs(as.matrix(ea[c("cash","equity")])-as.matrix(eb[c("cash","equity")])))
   balances <- all(abs(as.matrix(ea[c("cash","equity")])-as.matrix(eb[c("cash","equity")])) <= balance_bound+8*u*pmax(abs(as.matrix(ea[c("cash","equity")])),abs(as.matrix(eb[c("cash","equity")]))))
   full <- numeric && discrete && intent_ok && fill_keys && price_ok && positions && balances && all(fa$fee==0) && all(fb$fee==0)
-  data.frame(intent_agreement=intent_ok,score_mask=mask,score_bound=bound,max_score_difference=delta,score_agreement=numeric,
+  data.frame(intent_agreement=intent_ok,score_pulses=length(times),score_pulses_checked=length(unique(a$ts_utc[s])),
+    score_mask=mask,score_bound=bound,max_score_difference=delta,score_agreement=numeric,
     discrete_above_agreement=discrete,fill_order_agreement=fill_keys,quantity_agreement=quantity,
     max_price_difference=price,price_agreement=price_ok,holdings_agreement=positions,
     balance_bound=balance_bound,max_balance_difference=balance_difference,balance_agreement=balances,
