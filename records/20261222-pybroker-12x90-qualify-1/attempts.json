@@ -1,0 +1,24 @@
+[
+  {
+    "id": "12x90_pybroker_qualify",
+    "engine": "pybroker",
+    "workload": "12x90",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 4,
+    "command": "python '/bench/suite/python/run.py' --engine=pybroker --input='/bench/inputs/12x90.csv' --out='/tmp/RtmpSEUhWL/qualify_16c904424/pybroker' --workflow=durable --iterations=1 --trace=true --launch=1797960579.642370",
+    "payload": "09b6c644b991742d87ef4fc258c1d6200c1c63ae1e19ab931663adf5cb360a05"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "69fe19cd2ff52d2dbb04d564fc889c1245c019e9c0fe2cda7368895da51a5e5d",
+    "computed_for": "20261222-quantstrat-12x90-qualify-1",
+    "computed_utc": "2026-12-22T17:29:28Z"
+  }
+]

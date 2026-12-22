@@ -1,0 +1,1 @@
+QUALIFIED 10x7200: same trades and balances (Scores, native fill order/quantities/prices/fees, full holdings and balances qualify)

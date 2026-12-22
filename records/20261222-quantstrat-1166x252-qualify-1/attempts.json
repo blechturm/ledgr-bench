@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1166x252_quantstrat_qualify",
+    "engine": "quantstrat",
+    "workload": "1166x252",
+    "mode": "qualify",
+    "exit_code": 15,
+    "last_phase": "warm",
+    "status": "failed",
+    "wall_sec_untimed": 445,
+    "command": "Rscript --vanilla '/bench/suite/run.R' --engine=quantstrat --input='/bench/inputs/1166x252.csv' --out='/tmp/RtmplX4mrK/qualify_1464e6f03/quantstrat' --workflow=durable --iterations=1 --trace=true --library='/usr/local/lib/R/site-library' --launch=1797960905.212318",
+    "kept": ["timing.json", "memory.csv", "phase.txt", "cold_books.csv", "cold_native.rds"]
+  }
+]

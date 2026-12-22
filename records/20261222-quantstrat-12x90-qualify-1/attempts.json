@@ -1,0 +1,26 @@
+[
+  {
+    "id": "12x90_quantstrat_qualify",
+    "engine": "quantstrat",
+    "workload": "12x90",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 3,
+    "command": "Rscript --vanilla '/bench/suite/run.R' --engine=quantstrat --input='/bench/inputs/12x90.csv' --out='/tmp/Rtmp3SGNVe/qualify_117317697/quantstrat' --workflow=durable --iterations=1 --trace=true --library='/usr/local/lib/R/site-library' --launch=1797960540.729675",
+    "payload": "62dce8ae40b0e57a13c85487cef4a334f55d2161b9563a0b922588c4038270f3"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 25,
+    "command": "Rscript --vanilla '/bench/suite/run.R' --engine=ledgr --input='/bench/inputs/12x90.csv' --out='/tmp/Rtmp3SGNVe/qualify_117317697/ledgr' --workflow=durable --iterations=1 --trace=true --library='/cache/lib/f40f158eb1397686e823b330451f5f1274a4bfe8-efe79acdf470' --launch=1797960543.805680",
+    "payload": "69fe19cd2ff52d2dbb04d564fc889c1245c019e9c0fe2cda7368895da51a5e5d"
+  }
+]

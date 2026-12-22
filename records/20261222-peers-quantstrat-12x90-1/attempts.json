@@ -1,0 +1,22 @@
+[
+  {
+    "id": "12x90_quantstrat_qualify",
+    "engine": "quantstrat",
+    "workload": "12x90",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "62dce8ae40b0e57a13c85487cef4a334f55d2161b9563a0b922588c4038270f3",
+    "computed_for": "20261222-quantstrat-12x90-qualify-1",
+    "computed_utc": "2026-12-22T17:29:03Z"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "69fe19cd2ff52d2dbb04d564fc889c1245c019e9c0fe2cda7368895da51a5e5d",
+    "computed_for": "20261222-quantstrat-12x90-qualify-1",
+    "computed_utc": "2026-12-22T17:29:28Z"
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "12x90_pmwr_qualify",
+    "engine": "pmwr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 1,
+    "command": "Rscript --vanilla '/bench/suite/run.R' --engine=pmwr --input='/bench/inputs/12x90.csv' --out='/tmp/RtmpGJQrYd/qualify_17e02fc57/pmwr' --workflow=durable --iterations=1 --trace=true --library='/usr/local/lib/R/site-library' --launch=1797961520.196920",
+    "payload": "a968db3c42eb912187df9cb99d8cda9ac829fae7f57d63aa95e445a1e3cc72ef"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "69fe19cd2ff52d2dbb04d564fc889c1245c019e9c0fe2cda7368895da51a5e5d",
+    "computed_for": "20261222-quantstrat-12x90-qualify-1",
+    "computed_utc": "2026-12-22T17:29:28Z"
+  }
+]

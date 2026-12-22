@@ -1,0 +1,44 @@
+/bench/suite/python/run.py:86: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  bars = pd.read_csv(args.input, float_precision="round_trip")
+  0% (0 of 7200) |                       | Elapsed Time: 0:00:00 ETA:  --:--:--
+  4% (291 of 7200) |                     | Elapsed Time: 0:00:00 ETA:   0:00:03
+ 13% (981 of 7200) |##                   | Elapsed Time: 0:00:00 ETA:   0:00:02
+ 16% (1221 of 7200) |###                 | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 20% (1441 of 7200) |####                | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 23% (1661 of 7200) |####                | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 28% (2021 of 7200) |#####               | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 31% (2241 of 7200) |######              | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 34% (2461 of 7200) |######              | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 42% (3081 of 7200) |########            | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 45% (3311 of 7200) |#########           | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 55% (3971 of 7200) |###########         | Elapsed Time: 0:00:00 ETA:   0:00:00
+ 58% (4211 of 7200) |###########         | Elapsed Time: 0:00:00 ETA:   0:00:00
+ 66% (4811 of 7200) |#############       | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 70% (5041 of 7200) |##############      | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 79% (5691 of 7200) |###############     | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 82% (5921 of 7200) |################    | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 91% (6601 of 7200) |##################  | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 94% (6831 of 7200) |##################  | Elapsed Time: 0:00:01 ETA:   0:00:00
+100% (7200 of 7200) |####################| Elapsed Time: 0:00:01 Time:  0:00:01
+  0% (0 of 7200) |                       | Elapsed Time: 0:00:00 ETA:  --:--:--
+  4% (291 of 7200) |                     | Elapsed Time: 0:00:00 ETA:   0:00:02
+  7% (541 of 7200) |#                    | Elapsed Time: 0:00:00 ETA:   0:00:02
+ 17% (1281 of 7200) |###                 | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 21% (1531 of 7200) |####                | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 24% (1771 of 7200) |####                | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 27% (2001 of 7200) |#####               | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 35% (2571 of 7200) |#######             | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 39% (2811 of 7200) |#######             | Elapsed Time: 0:00:00 ETA:   0:00:01
+ 42% (3041 of 7200) |########            | Elapsed Time: 0:00:00 ETA:   0:00:00
+ 45% (3271 of 7200) |#########           | Elapsed Time: 0:00:00 ETA:   0:00:00
+ 54% (3931 of 7200) |##########          | Elapsed Time: 0:00:00 ETA:   0:00:00
+ 58% (4181 of 7200) |###########         | Elapsed Time: 0:00:00 ETA:   0:00:00
+ 61% (4431 of 7200) |############        | Elapsed Time: 0:00:00 ETA:   0:00:00
+ 65% (4681 of 7200) |#############       | Elapsed Time: 0:00:00 ETA:   0:00:00
+ 68% (4931 of 7200) |#############       | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 78% (5681 of 7200) |###############     | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 82% (5931 of 7200) |################    | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 85% (6181 of 7200) |#################   | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 89% (6431 of 7200) |#################   | Elapsed Time: 0:00:01 ETA:   0:00:00
+ 92% (6661 of 7200) |##################  | Elapsed Time: 0:00:01 ETA:   0:00:00
+100% (7200 of 7200) |####################| Elapsed Time: 0:00:01 Time:  0:00:01

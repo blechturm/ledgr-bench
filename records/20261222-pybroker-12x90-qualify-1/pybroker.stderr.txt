@@ -1,0 +1,6 @@
+/bench/suite/python/run.py:86: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  bars = pd.read_csv(args.input, float_precision="round_trip")
+  0% (0 of 90) |                         | Elapsed Time: 0:00:00 ETA:  --:--:--
+100% (90 of 90) |########################| Elapsed Time: 0:00:00 Time:  0:00:00
+  0% (0 of 90) |                         | Elapsed Time: 0:00:00 ETA:  --:--:--
+100% (90 of 90) |########################| Elapsed Time: 0:00:00 Time:  0:00:00

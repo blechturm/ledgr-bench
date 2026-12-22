@@ -1,0 +1,2 @@
+/bench/suite/python/run.py:86: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  bars = pd.read_csv(args.input, float_precision="round_trip")

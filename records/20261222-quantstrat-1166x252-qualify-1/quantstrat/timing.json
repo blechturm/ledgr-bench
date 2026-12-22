@@ -1,0 +1,17 @@
+[
+  {
+    "arm": "cold",
+    "launch": "1797960905.212318",
+    "workflow": "durable",
+    "requested": 1,
+    "completed": 1,
+    "clock_sec": 254.065497556686,
+    "startup_sec": 0.0994975566864014,
+    "import_sec": 0.167,
+    "input_sec": 4.546,
+    "preparation_sec": 7.812,
+    "iteration_sec": 241.408,
+    "pid": 43,
+    "outputs": "fills;equity;cash;asset_holdings"
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "12x90_zipline_qualify",
+    "engine": "zipline",
+    "workload": "12x90",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 3,
+    "command": "python '/bench/suite/python/run.py' --engine=zipline --input='/bench/inputs/12x90.csv' --out='/tmp/RtmpO3xDj3/qualify_1503ee7ff/zipline' --workflow=durable --iterations=1 --trace=true --launch=1797960606.935133",
+    "payload": "ca644f4bb3a6f5cb633d236d4ee1f05fb3bc720251490c11fdae02c557499540"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "69fe19cd2ff52d2dbb04d564fc889c1245c019e9c0fe2cda7368895da51a5e5d",
+    "computed_for": "20261222-quantstrat-12x90-qualify-1",
+    "computed_utc": "2026-12-22T17:29:28Z"
+  }
+]

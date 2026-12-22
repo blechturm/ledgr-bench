@@ -1,0 +1,24 @@
+[
+  {
+    "id": "10x7200_ml4t_qualify",
+    "engine": "ml4t",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 7,
+    "command": "python '/bench/suite/python/run.py' --engine=ml4t --input='/bench/inputs/10x7200.csv' --out='/tmp/RtmpofAuzS/qualify_13bf708ce/ml4t' --workflow=durable --iterations=1 --trace=true --launch=1797960888.855795",
+    "payload": "a3a61a16918ed686ac18423b485255ebbf753e1a1b333a3cd0543100cad25569"
+  },
+  {
+    "id": "10x7200_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "e455d0ee5195f462e80d6fa6712e5b2b35f0fbe25dda5f28eea177476517b190",
+    "computed_for": "20261222-quantstrat-10x7200-qualify-1",
+    "computed_utc": "2026-12-22T17:33:19Z"
+  }
+]

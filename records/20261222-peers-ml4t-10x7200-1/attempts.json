@@ -1,0 +1,22 @@
+[
+  {
+    "id": "10x7200_ml4t_qualify",
+    "engine": "ml4t",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "a3a61a16918ed686ac18423b485255ebbf753e1a1b333a3cd0543100cad25569",
+    "computed_for": "20261222-ml4t-10x7200-qualify-1",
+    "computed_utc": "2026-12-22T17:34:55Z"
+  },
+  {
+    "id": "10x7200_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "e455d0ee5195f462e80d6fa6712e5b2b35f0fbe25dda5f28eea177476517b190",
+    "computed_for": "20261222-quantstrat-10x7200-qualify-1",
+    "computed_utc": "2026-12-22T17:33:19Z"
+  }
+]

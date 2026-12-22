@@ -1,0 +1,1000 @@
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:02
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00
+Backtesting: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Test split: 2020-01-01 21:00:00 to 2020-05-05 21:00:00
+
+Finished backtest: 0:00:00

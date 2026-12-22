@@ -1,0 +1,22 @@
+[
+  {
+    "id": "12x90_vectorbt_qualify",
+    "engine": "vectorbt",
+    "workload": "12x90",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "322c9a31e3f6322cb560315585bf5e1bde636d58868df6673d0a6f5bd9870fec",
+    "computed_for": "20261222-vectorbt-12x90-qualify-1",
+    "computed_utc": "2026-12-22T17:30:04Z"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "69fe19cd2ff52d2dbb04d564fc889c1245c019e9c0fe2cda7368895da51a5e5d",
+    "computed_for": "20261222-quantstrat-12x90-qualify-1",
+    "computed_utc": "2026-12-22T17:29:28Z"
+  }
+]

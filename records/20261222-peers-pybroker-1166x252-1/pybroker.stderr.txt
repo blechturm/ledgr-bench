@@ -1,0 +1,56 @@
+/bench/suite/python/run.py:86: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  bars = pd.read_csv(args.input, float_precision="round_trip")
+  0% (0 of 252) |                        | Elapsed Time: 0:00:00 ETA:  --:--:--
+  4% (11 of 252) |#                      | Elapsed Time: 0:00:00 ETA:   0:00:04
+  8% (21 of 252) |#                      | Elapsed Time: 0:00:00 ETA:   0:00:05
+ 12% (31 of 252) |##                     | Elapsed Time: 0:00:00 ETA:   0:00:05
+ 16% (41 of 252) |###                    | Elapsed Time: 0:00:00 ETA:   0:00:04
+ 20% (51 of 252) |####                   | Elapsed Time: 0:00:00 ETA:   0:00:04
+ 24% (61 of 252) |#####                  | Elapsed Time: 0:00:01 ETA:   0:00:04
+ 28% (71 of 252) |######                 | Elapsed Time: 0:00:01 ETA:   0:00:04
+ 32% (81 of 252) |#######                | Elapsed Time: 0:00:01 ETA:   0:00:04
+ 36% (91 of 252) |########               | Elapsed Time: 0:00:01 ETA:   0:00:03
+ 40% (101 of 252) |########              | Elapsed Time: 0:00:02 ETA:   0:00:03
+ 44% (111 of 252) |#########             | Elapsed Time: 0:00:02 ETA:   0:00:03
+ 48% (121 of 252) |##########            | Elapsed Time: 0:00:02 ETA:   0:00:03
+ 51% (131 of 252) |###########           | Elapsed Time: 0:00:02 ETA:   0:00:02
+ 55% (141 of 252) |############          | Elapsed Time: 0:00:03 ETA:   0:00:02
+ 59% (151 of 252) |#############         | Elapsed Time: 0:00:03 ETA:   0:00:02
+ 63% (161 of 252) |##############        | Elapsed Time: 0:00:03 ETA:   0:00:02
+ 67% (171 of 252) |##############        | Elapsed Time: 0:00:03 ETA:   0:00:01
+ 71% (181 of 252) |###############       | Elapsed Time: 0:00:03 ETA:   0:00:01
+ 75% (191 of 252) |################      | Elapsed Time: 0:00:04 ETA:   0:00:01
+ 79% (201 of 252) |#################     | Elapsed Time: 0:00:04 ETA:   0:00:01
+ 83% (211 of 252) |##################    | Elapsed Time: 0:00:04 ETA:   0:00:00
+ 87% (221 of 252) |###################   | Elapsed Time: 0:00:04 ETA:   0:00:00
+ 91% (231 of 252) |####################  | Elapsed Time: 0:00:05 ETA:   0:00:00
+ 95% (241 of 252) |##################### | Elapsed Time: 0:00:05 ETA:   0:00:00
+ 99% (251 of 252) |##################### | Elapsed Time: 0:00:05 ETA:   0:00:00
+100% (252 of 252) |######################| Elapsed Time: 0:00:05 Time:  0:00:05
+  0% (0 of 252) |                        | Elapsed Time: 0:00:00 ETA:  --:--:--
+  4% (11 of 252) |#                      | Elapsed Time: 0:00:00 ETA:   0:00:04
+  8% (21 of 252) |#                      | Elapsed Time: 0:00:00 ETA:   0:00:04
+ 12% (31 of 252) |##                     | Elapsed Time: 0:00:00 ETA:   0:00:04
+ 16% (41 of 252) |###                    | Elapsed Time: 0:00:00 ETA:   0:00:04
+ 20% (51 of 252) |####                   | Elapsed Time: 0:00:00 ETA:   0:00:04
+ 24% (61 of 252) |#####                  | Elapsed Time: 0:00:01 ETA:   0:00:04
+ 28% (71 of 252) |######                 | Elapsed Time: 0:00:01 ETA:   0:00:03
+ 32% (81 of 252) |#######                | Elapsed Time: 0:00:01 ETA:   0:00:03
+ 36% (91 of 252) |########               | Elapsed Time: 0:00:01 ETA:   0:00:03
+ 40% (101 of 252) |########              | Elapsed Time: 0:00:02 ETA:   0:00:03
+ 44% (111 of 252) |#########             | Elapsed Time: 0:00:02 ETA:   0:00:03
+ 48% (121 of 252) |##########            | Elapsed Time: 0:00:02 ETA:   0:00:02
+ 51% (131 of 252) |###########           | Elapsed Time: 0:00:02 ETA:   0:00:02
+ 55% (141 of 252) |############          | Elapsed Time: 0:00:02 ETA:   0:00:02
+ 59% (151 of 252) |#############         | Elapsed Time: 0:00:03 ETA:   0:00:02
+ 63% (161 of 252) |##############        | Elapsed Time: 0:00:03 ETA:   0:00:01
+ 67% (171 of 252) |##############        | Elapsed Time: 0:00:03 ETA:   0:00:01
+ 71% (181 of 252) |###############       | Elapsed Time: 0:00:03 ETA:   0:00:01
+ 75% (191 of 252) |################      | Elapsed Time: 0:00:03 ETA:   0:00:01
+ 79% (201 of 252) |#################     | Elapsed Time: 0:00:04 ETA:   0:00:01
+ 83% (211 of 252) |##################    | Elapsed Time: 0:00:04 ETA:   0:00:00
+ 87% (221 of 252) |###################   | Elapsed Time: 0:00:04 ETA:   0:00:00
+ 91% (231 of 252) |####################  | Elapsed Time: 0:00:04 ETA:   0:00:00
+ 95% (241 of 252) |##################### | Elapsed Time: 0:00:05 ETA:   0:00:00
+ 99% (251 of 252) |##################### | Elapsed Time: 0:00:05 ETA:   0:00:00
+100% (252 of 252) |######################| Elapsed Time: 0:00:05 Time:  0:00:05

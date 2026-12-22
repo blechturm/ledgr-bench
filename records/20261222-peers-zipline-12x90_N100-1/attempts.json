@@ -1,0 +1,24 @@
+[
+  {
+    "id": "12x90_N100_zipline_qualify",
+    "engine": "zipline",
+    "workload": "12x90_N100",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 42,
+    "command": "python '/bench/suite/python/run.py' --engine=zipline --input='/bench/inputs/12x90.csv' --out='/tmp/RtmpTv5xSy/qualify_1192d82b9/zipline' --workflow=durable --iterations=100 --trace=true --launch=1797963077.407475",
+    "payload": "55d46f36ceecb6acf6f0da18a1c91392ff05c7c12abbe568a6f4c37bac55e78c"
+  },
+  {
+    "id": "12x90_N100_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90_N100",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "b0e26b46659442ea9421bbaa0d84f64cd4f40459fb7c70d191d00dcfed327da3",
+    "computed_for": "20261222-peers-pmwr-12x90_N100-1",
+    "computed_utc": "2026-12-22T18:07:15Z"
+  }
+]

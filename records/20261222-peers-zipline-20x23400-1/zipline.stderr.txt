@@ -1,0 +1,22 @@
+/opt/ledgr-bench/py/zipline/lib/python3.12/site-packages/zipline/assets/asset_writer.py:321: FutureWarning: DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+  mappings.groupby(["symbol", "country_code"], group_keys=False).apply(
+Traceback (most recent call last):
+  File "/bench/suite/python/run.py", line 148, in <module>
+    main()
+  File "/bench/suite/python/run.py", line 90, in main
+    prepared = adapter.prepare(bars, out)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/suite/python/zipline.py", line 43, in prepare
+    ingest("ledgr_native",show_progress=False)
+  File "/opt/ledgr-bench/py/zipline/lib/python3.12/site-packages/zipline/data/bundles/core.py", line 468, in ingest
+    bundle.ingest(
+  File "/bench/suite/python/zipline.py", line 40, in bundle
+    daily_bar_writer.write(iter(frames.items()),show_progress=False)
+  File "/opt/ledgr-bench/py/zipline/lib/python3.12/site-packages/zipline/data/bcolz_daily_bars.py", line 198, in write
+    return self._write_internal(it, assets)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ledgr-bench/py/zipline/lib/python3.12/site-packages/zipline/data/bcolz_daily_bars.py", line 303, in _write_internal
+    raise AssertionError(
+AssertionError: Got 23400 rows for daily bars table with first day=2020-01-01, last day=2020-03-24, expected 60 rows.
+Missing sessions: []
+Extra sessions: []

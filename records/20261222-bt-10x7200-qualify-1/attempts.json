@@ -1,0 +1,24 @@
+[
+  {
+    "id": "10x7200_bt_qualify",
+    "engine": "bt",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 15,
+    "command": "python '/bench/suite/python/run.py' --engine=bt --input='/bench/inputs/10x7200.csv' --out='/tmp/RtmpBhZytC/qualify_15d59984a/bt' --workflow=durable --iterations=1 --trace=true --launch=1797960822.371973",
+    "payload": "779b30d488bd5ae72925cbaba0015d8e47b76ad18d1f5172ed5627a44f893dc4"
+  },
+  {
+    "id": "10x7200_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "e455d0ee5195f462e80d6fa6712e5b2b35f0fbe25dda5f28eea177476517b190",
+    "computed_for": "20261222-quantstrat-10x7200-qualify-1",
+    "computed_utc": "2026-12-22T17:33:19Z"
+  }
+]

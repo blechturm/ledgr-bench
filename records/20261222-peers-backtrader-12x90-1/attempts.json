@@ -1,0 +1,22 @@
+[
+  {
+    "id": "12x90_backtrader_qualify",
+    "engine": "backtrader",
+    "workload": "12x90",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "35444885c74c01f89a18538e3dd23fb4b74709129f58ed8fbe97aa9680db6881",
+    "computed_for": "20261222-backtrader-12x90-qualify-1",
+    "computed_utc": "2026-12-22T17:29:32Z"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "69fe19cd2ff52d2dbb04d564fc889c1245c019e9c0fe2cda7368895da51a5e5d",
+    "computed_for": "20261222-quantstrat-12x90-qualify-1",
+    "computed_utc": "2026-12-22T17:29:28Z"
+  }
+]

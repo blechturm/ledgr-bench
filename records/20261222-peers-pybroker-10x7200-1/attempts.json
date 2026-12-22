@@ -1,0 +1,22 @@
+[
+  {
+    "id": "10x7200_pybroker_qualify",
+    "engine": "pybroker",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "f869ffa1916370dcc0b66ff7d5099da15f9a12f803b7fa7f39201f832bfc0754",
+    "computed_for": "20261222-pybroker-10x7200-qualify-1",
+    "computed_utc": "2026-12-22T17:34:12Z"
+  },
+  {
+    "id": "10x7200_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "status": "reused",
+    "payload": "e455d0ee5195f462e80d6fa6712e5b2b35f0fbe25dda5f28eea177476517b190",
+    "computed_for": "20261222-quantstrat-10x7200-qualify-1",
+    "computed_utc": "2026-12-22T17:33:19Z"
+  }
+]
