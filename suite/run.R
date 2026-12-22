@@ -3,10 +3,21 @@ entered_elapsed <- proc.time()[["elapsed"]]
 file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value=TRUE)[1L])
 here <- dirname(normalizePath(file,winslash="/"))
 source(file.path(here,"../dense/native.R"))
+source(file.path(here,"memory.R"))
 out <- dense_arg("out")
 if(dir.exists(out)) stop("worker output must be new")
 dir.create(out,recursive=TRUE)
-phase <- function(name) writeLines(name,file.path(out,"phase.txt"))
+# Entering a phase closes the one before it: its resident memory at its end and
+# its peak, then a new peak starts.
+current_phase <- "startup"
+cat("phase,rss_kb,peak_kb,children\n",file=file.path(out,"memory.csv"))
+phase <- function(name) {
+  m <- memory_read()
+  cat(sprintf("%s,%.0f,%.0f,%d\n",current_phase,m$rss_kb,m$peak_kb,m$children),file=file.path(out,"memory.csv"),append=TRUE)
+  memory_reset()
+  current_phase <<- name
+  writeLines(name,file.path(out,"phase.txt"))
+}
 phase("import")
 engine <- dense_arg("engine")
 .libPaths(c(dense_arg("library"),if(engine=="ledgr") .libPaths() else .Library),include.site=engine=="ledgr")

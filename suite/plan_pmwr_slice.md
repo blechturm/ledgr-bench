@@ -117,6 +117,9 @@ exactly. A deliberately changed fill must be detected.
   block. An engine is timed once per identity (see "Compute once" in
   [DESIGN.md](../DESIGN.md)) and not again for a later ledgr commit.
 - Report median, minimum and maximum. Tracing and checks are outside clocks.
+  Clocks are read to one millisecond.
+- Every timed run must reproduce the qualified results exactly, by the hash
+  of its fills, balances and holdings, or the engine's block is invalid.
 - ledgr keeps its default DuckDB threads; math libraries run single-threaded
   (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`);
   `TZ=UTC`. The CPUs and memory given to the container are recorded.
@@ -135,14 +138,40 @@ existing qualification: the two 12x90 records stand.
 
 ## Memory
 
-Measured per engine process tree, separating cold preparation, warm
-execution and the retained baseline. The sampler is qualified before the
-first timed record, and this section is completed then.
+Completed 2026-12-22, before any timed record.
+
+Each engine process reads its own resident memory from the Linux kernel at
+every phase boundary (`suite/memory.R`): resident memory at the end of the
+phase, and the kernel's own peak since the phase began (`VmHWM`, reset at
+each boundary). The peak is the kernel's figure, not a sample. Reported per
+engine and workload as medians over the five runs:
+
+- cold preparation: the peak during `preparation`;
+- cold execution: the peak during `cold`;
+- retained baseline: resident memory at the end of `retained`;
+- warm execution: the peak during `warm`.
+
+Every phase of every run is kept in the record. Limits of the reading:
+
+- It is Linux resident memory of one process. It is not the Windows
+  private-bytes figure of the October records, and the two are never
+  compared.
+- It covers the engine process only. A run in which the engine has a live
+  child process at a phase boundary is refused. A child that starts and ends
+  inside one phase is not seen.
+- One reading takes about 0.14 ms. Four of them fall inside the cold clock
+  and none inside the warm clock.
+
+`suite/memory_check.R` qualifies the reading: it must report a 400 MB vector
+as 390 to 420 MB, show that the old peak remains without a reset and is gone
+after one, and see a child process. First result:
+`records/20261222-memory-check/memory_check.csv`.
 
 ## Limits
 
 - 20 minutes per attempt. An attempt over the limit is stopped and kept as
-  censored.
+  censored, and the rest of that engine's runs on that workload are kept as
+  unrun.
 - 180 minutes in total for the slice's timed runs.
 - No retry for a better number, no outlier removal. Failed, censored and
   unrun attempts stay in the record.

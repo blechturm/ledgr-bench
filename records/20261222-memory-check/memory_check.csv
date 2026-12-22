@@ -1,0 +1,9 @@
+"check","observed","required","passed"
+"a 400 MB vector raises resident memory by its size",402,"390 to 420 MB",TRUE
+"the peak covers the vector",402,"390 to 420 MB",TRUE
+"releasing it lowers resident memory",400,">= 300 MB",TRUE
+"without a reset the old peak remains",400,">= 300 MB",TRUE
+"after a reset the peak starts at resident memory",0,"<= 8 MB",TRUE
+"no child process is seen when there is none",0,"0",TRUE
+"a child process is seen",1,">= 1",TRUE
+"the child is gone after it exits",0,"0",TRUE

@@ -13,6 +13,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build the image and check every package against the lock file
         run: docker build -t ledgr-bench docker
+      - name: Check the memory reading
+        run: >
+          docker run --rm -v "$PWD:/bench:ro" ledgr-bench
+          Rscript /bench/suite/memory_check.R --out=/tmp/memory-check
       - name: Replay the committed record from its manifest
         run: >
           docker run --rm -v "$PWD:/bench:ro" ledgr-bench

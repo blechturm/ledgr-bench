@@ -4,8 +4,9 @@ Status: accepted by the maintainer on 2026-12-22. Drafted by Claude; Codex
 reviewed it twice, and round 2 returned PASS_AFTER_PATCHES with its three
 patches applied. "Compute once" was added afterwards and is not yet
 reviewed. Build steps 1 and 2 are done for 12x90. Of step 3, the four
-workloads are qualified on ledgr `a25ec6f2`; the memory sampler is not.
-Step 4 is not started.
+workloads are qualified on ledgr `a25ec6f2` and the memory reading is
+qualified. Of step 4, the timing command is built and rehearsed on 12x90
+only; no timed record exists.
 
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is
@@ -153,11 +154,16 @@ October suite.
 
 ## Memory
 
-Memory measurement is settled before the first timed record, not after. One
-sampler covers each engine's whole process tree and separates cold
-preparation, warm execution and the retained baseline. Linux resident memory
-is reported under its own name; it is not the Windows private-bytes figure in
-the October records.
+Memory measurement is settled before the first timed record, not after. It
+separates cold preparation, warm execution and the retained baseline. Linux
+resident memory is reported under its own name; it is not the Windows
+private-bytes figure in the October records.
+
+Changed 2026-12-22 while building it: there is no outside sampler. Each
+engine process reads the kernel's own peak for each phase, which is exact
+where a sampler gives a lower bound. The cost is coverage: an engine that
+starts child processes is not covered, so a run with a live child at a phase
+boundary is refused. The plan states the details.
 
 ## Records
 
