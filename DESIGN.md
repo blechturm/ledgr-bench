@@ -3,7 +3,10 @@
 Status: accepted by the maintainer on 2026-12-22. Drafted by Claude; Codex
 reviewed it twice, and round 2 returned PASS_AFTER_PATCHES with its three
 patches applied. "Compute once" was added afterwards and is not yet
-reviewed. Build steps 1 and 2 are done for 12x90; steps 3 and 4 are not.
+reviewed. Build steps 1 and 2 are done for 12x90. Of step 3, the four
+workloads are qualified on ledgr `a25ec6f2`; the memory sampler is not, and
+the three large inputs and their outputs are not published. Step 4 is not
+started.
 
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is

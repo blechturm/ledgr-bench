@@ -1,0 +1,26 @@
+[
+  {
+    "id": "20x23400_pmwr_qualify",
+    "engine": "pmwr",
+    "workload": "20x23400",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 7,
+    "command": "Rscript --vanilla '/bench/suite/run.R' --engine=pmwr --input='/bench/inputs/20x23400.csv' --out='/tmp/Rtmp3Ir9Js/qualify_169ab1760/pmwr' --library='/usr/local/lib/R/site-library' --workflow=durable --iterations=1 --trace=true --launch=1797946900.610459",
+    "payload": "eac4f4e98215a2a7804dffd6e2ae06602bb05c974b57715e0fa3f7d4f605a3dc"
+  },
+  {
+    "id": "20x23400_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "20x23400",
+    "mode": "qualify",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 126,
+    "command": "Rscript --vanilla '/bench/suite/run.R' --engine=ledgr --input='/bench/inputs/20x23400.csv' --out='/tmp/Rtmp3Ir9Js/qualify_169ab1760/ledgr' --library='/cache/lib/a25ec6f2db04068c57702296d9deb8e6b6799ddf-4199d3d6756e' --workflow=durable --iterations=1 --trace=true --launch=1797946908.318431",
+    "payload": "09f1f637a78912353960d1e2efafc6fae2591418ebeef6713b4255d97f7f2ef3"
+  }
+]

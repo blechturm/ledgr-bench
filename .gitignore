@@ -1,4 +1,12 @@
 results/
+# Too large to commit. Each is named by its hash, in inputs/SHA256SUMS or in
+# its record's manifest, and belongs in a release of this repository.
+inputs/10x7200.csv*
+inputs/1166x252.csv*
+inputs/20x23400.csv*
+records/*-10x7200-*/*/*.rds
+records/*-1166x252-*/*/*.rds
+records/*-20x23400-*/*/*.rds
 .Rhistory
 .RData
 .Rproj.user/
