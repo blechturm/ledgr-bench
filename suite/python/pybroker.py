@@ -5,6 +5,11 @@ import pybroker as pb
 
 REUSE = "unchanged native input DataFrame; new Strategy, session dictionaries and portfolio each arm"
 
+# Console output is not part of the work. Changed 2026-12-22 after review:
+# PyBroker announces each backtest and draws a progress bar unless told not to.
+pb.disable_logging()
+pb.disable_progress_bar()
+
 def prepare(bars, out):
     data = bars.rename(columns={"instrument_id": "symbol", "ts_utc": "date"}).copy()
     data["date"] = data.date.dt.tz_localize(None)

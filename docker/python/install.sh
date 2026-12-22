@@ -13,7 +13,12 @@ for lock in *.lock; do
   uv venv --quiet --python 3.12.16 "/opt/ledgr-bench/py/$peer"
   # Bytecode is compiled here, at install time, as R does for its packages:
   # no engine pays for it again in each timed process.
-  uv pip sync --quiet --compile-bytecode --python "/opt/ledgr-bench/py/$peer/bin/python" --require-hashes "$lock"
+  # Two packages have no built distribution and are built here from their
+  # hashed source archives: lib-pybroker and peewee (which zipline needs).
+  # The tools that build them are not in the lock file; the date keeps them
+  # from being newer than the lock.
+  uv pip sync --quiet --compile-bytecode --exclude-newer 2026-12-21T00:00:00Z \
+    --python "/opt/ledgr-bench/py/$peer/bin/python" --require-hashes "$lock"
   uv pip freeze --quiet --python "/opt/ledgr-bench/py/$peer/bin/python" > "/opt/ledgr-bench/py/$peer.observed.txt"
 done
 rm -rf /tmp/uv-cache

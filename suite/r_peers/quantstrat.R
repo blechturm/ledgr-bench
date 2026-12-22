@@ -38,7 +38,9 @@ suite_run <- function(prepared,trace=FALSE) {
     orderqty=1,ordertype="market",orderside="long",TxnFees=0,prefer="Open",replace=FALSE),type="enter")
   strategy <- quantstrat::add.rule(strategy,"ruleSignal",list(sigcol="transition.exit",sigval=TRUE,
     orderqty="all",ordertype="market",orderside="long",TxnFees=0,prefer="Open",replace=FALSE),type="exit")
-  quantstrat::applyStrategy(strategy,portfolios=name)
+  # Console output is not part of the work. Changed 2026-12-22 after review:
+  # without verbose=FALSE quantstrat prints one line per transaction.
+  quantstrat::applyStrategy(strategy,portfolios=name,verbose=FALSE)
   blotter::updatePortf(name,Dates=times)
   blotter::updateAcct(name,Dates=times)
   blotter::updateEndEq(name,Dates=times)

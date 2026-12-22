@@ -136,6 +136,21 @@ def main():
         del results, frame
         locals()  # backtrader inspects caller frames; refresh them after the deletion
     phase("validation")
+    # The engine that ran is the one in the environment built for it: this
+    # interpreter belongs to that environment, and what is installed there is
+    # what its lock file lists, no more and no less.
+    def canonical(name):
+        return name.lower().replace("_", "-").replace(".", "-")
+    lock = HERE.parent.parent / "docker" / "python" / (args.engine + ".lock")
+    locked = set()
+    for line in lock.read_text(encoding="utf-8").splitlines():
+        if line[:1].isalnum() and "==" in line:
+            name, _, version = line.split()[0].partition("==")
+            locked.add(f"{canonical(name)}=={version}")
+    installed = {f"{canonical(d.metadata['Name'])}=={d.version}" for d in importlib.metadata.distributions()}
+    if Path(sys.prefix).resolve() != Path("/opt/ledgr-bench/py") / args.engine or installed != locked:
+        raise RuntimeError("this is not the locked environment of " + args.engine + ": "
+            + ", ".join(sorted(installed ^ locked)[:8]))
     packages = sorted(f"{d.metadata['Name']}=={d.version}" for d in importlib.metadata.distributions())
     threads = [f"{key}={os.environ.get(key)}" for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS",
         "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "NUMBA_NUM_THREADS", "PYTHONHASHSEED")]

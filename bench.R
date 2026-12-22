@@ -252,7 +252,11 @@ if (command == "reproduce") {
     if (!is.na(declared_image)) paste0("--image=", declared_image),
     paste0("--harness-commit=", commit), "--harness-dirty=false"))
   if (status != 0L) stop("the replayed run did not complete")
-  if (all(file.exists(file.path(recorded, c("ledgr", peer), "cold_native.rds")))) {
+  # An R engine's outputs are one file per arm, a Python engine's one table per
+  # file. Where the record has both engines' outputs they are compared in
+  # full; the hashes alone are used only where it has not.
+  kept <- function(engine) any(file.exists(file.path(recorded, engine, c("cold_native.rds", "cold_fills.csv"))))
+  if (kept("ledgr") && kept(peer)) {
     status <- system2(rscript, c("--vanilla", shQuote(file.path(comparator, "suite", "replay.R")),
       paste0("--recorded=", shQuote(recorded)), paste0("--replay=", shQuote(file.path(out, "replay"))),
       paste0("--engines=ledgr,", peer),
@@ -376,11 +380,12 @@ payload_listing <- function(engine, out) union(payload_required(engine),
 # The image this runs in cannot name itself; its launcher declares it.
 image <- arg("image", NA_character_)
 payload_identity <- function(engine, name, input_sha, trace) {
+  # The whole image is the environment: its key covers the recipe, every lock
+  # file and the declared image. Beyond it, only the files that run this engine.
   files <- if (engine_language(engine) == "R") c("suite/run.R", "suite/memory.R", "dense/native.R",
-    "dense/recipes.R", engine_adapter(engine), "docker/Dockerfile", "docker/install.R") else
-    c("suite/python/run.py", engine_adapter(engine), python_lock(engine), "docker/python/install.sh", "docker/Dockerfile")
+    "dense/recipes.R", engine_adapter(engine)) else c("suite/python/run.py", engine_adapter(engine))
   c(list(engine = engine, version = engine_version(engine),
-    image_declared = image, base_image = environment$base_image, lock_sha256 = environment$lock_sha256,
+    image_key = environment$image_key, image_declared = image, base_image = environment$base_image,
     input_sha256 = input_sha, workload = name, launch = paste(launch_options(name, trace), collapse = " "),
     launcher = launcher, settings = paste0(names(settings), "=", settings, collapse = ";"),
     cpu_model = machine$model, cpu_flags_sha256 = machine$flags_sha256),
@@ -508,6 +513,8 @@ if (command == "measure") {
     if (!setequal(engines, everyone)) stop("a release run times every engine")
     if (!ledgr$public) stop("a release run needs a public ledgr commit")
     if (is.null(release)) stop("a release run names the ledgr release it is for: --release=<tag>")
+    if (!identical(github_commit(release), ledgr$commit))
+      stop("release ", release, " is not the ledgr commit being measured")
     if (anyNA(c(image, unlist(declared)))) stop("a release run needs --image, --container-engine, --power-plan and --storage")
     if (any(unlist(host[c("cpu_limit", "cpu_period", "memory_limit")]) == "no limit file"))
       stop("a release run needs readable CPU and memory limits; this host shows none")
@@ -559,18 +566,31 @@ if (command == "measure") {
     command = paste("Rscript bench.R", paste(commandArgs(TRUE), collapse = " "))), file.path(record, "manifest.json"))
   dir.create(record, recursive = TRUE)
   write_manifest("started")
-  stopped_by <- function(e) failure <<- if (inherits(e, "interrupt")) "interrupted" else conditionMessage(e)
+  # The process running when an error or an interrupt arrives: what it wrote so
+  # far is copied into the record before anything else.
+  active <- NULL
+  stopped_by <- function(e) {
+    failure <<- if (inherits(e, "interrupt")) "interrupted" else conditionMessage(e)
+    if (!is.null(active)) try(keep_evidence(active$out, active$kept, captures = TRUE), silent = TRUE)
+  }
   tryCatch({
     # Before anything is timed: every input, every stored qualification, every
     # stored timing that would be reused, and the memory reading on this host.
     # A problem here costs no timing.
+    # A qualification that was run and failed is known and is carried into the
+    # record as such. One that was never run, or is damaged, stops the run.
     qualified <- function(engine, name, input) {
       key <- payload_key(payload_identity(engine, name, input$sha256, "true"))
       stored <- file.path(payloads, paste0(engine, "-", key))
-      if (!file.exists(file.path(stored, "payload.json"))) stop("no stored qualification of ", engine, " on ", name,
-        " for this version, image, input and engine files: run qualify first")
+      if (!file.exists(file.path(stored, "payload.json"))) {
+        failed <- paste0(stored, ".failed.json")
+        if (engine != "ledgr" && file.exists(failed)) return(c(list(key = key, failed = TRUE),
+          jsonlite::fromJSON(failed, simplifyVector = FALSE)[c("record", "status")]))
+        stop("no stored qualification of ", engine, " on ", name,
+          " for this version, image, input and engine files: run qualify first")
+      }
       meta <- payload_intact(stored, key, payload_required(engine))
-      list(key = key, folder = stored, computed_for = meta$computed_for, computed_utc = meta$created_utc)
+      list(key = key, failed = FALSE, folder = stored, computed_for = meta$computed_for, computed_utc = meta$created_utc)
     }
     for (name in chosen) {
       input <- input_file(workloads[[name]]$input, environment, cache)
@@ -581,6 +601,11 @@ if (command == "measure") {
       # The peers being timed; ledgr timed alone still rests on one qualified pair.
       for (peer in if (length(timed_peers)) timed_peers else names(peers)[1L]) {
         theirs <- qualified(peer, name, input)
+        if (theirs$failed) {
+          pairs[[peer]] <- list(agreement = NA_character_, ratio_admissible = FALSE, not_timed = TRUE,
+            reason = paste0("its qualification did not complete; see record ", theirs$record))
+          next
+        }
         out <- file.path(folder, paste0("qualification-", peer))
         dir.create(out)
         if (label_pair(name, peer, input$path, reference$folder, theirs$folder, out) != 0L)
@@ -593,6 +618,7 @@ if (command == "measure") {
             ledgr_control = controls[["ledgr"]], ledgr_decision_control = hashes$decisions_control[hashes$engine == "ledgr"],
             qualification = theirs[c("key", "computed_for", "computed_utc")]))
       }
+      if (is.null(controls[["ledgr"]])) stop("no peer has a completed qualification on ", name)
       blocks <- list()
       for (engine in engines) {
         identity <- timing_identity(engine, name, input$sha256)
@@ -631,7 +657,9 @@ if (command == "measure") {
       cell <- list(workload = name, engine = engine, key = b$key, identity = b$identity)
       clocks <- phases <- life <- NULL
       block <- "complete"
-      if (!is.null(b$reuse)) {
+      if (isTRUE(p$pairs[[engine]]$not_timed)) {
+        cell$source <- paste("not timed:", p$pairs[[engine]]$reason)
+      } else if (!is.null(b$reuse)) {
         clocks <- b$reuse$clocks
         phases <- b$reuse$phases
         life <- b$reuse$life
@@ -670,21 +698,26 @@ if (command == "measure") {
           allowed <- min(attempt_limit, remaining())
           a$started_utc <- now_utc()
           a$loadavg_before <- readLines("/proc/loadavg")
-          call <- worker_call(engine, name, p$input$path, out, "false")
-          a$launch <- launch_token(call)
-          a$command <- command_line(call)
           attempts[[a$id]] <- c(a, list(status = "started"))
           checkpoint()
+          active <- list(out = out, kept = file.path(p$folder, a$id))
+          # The launch time is the start of the cold clock, so nothing is done
+          # between taking it and starting the process: the attempt was written
+          # above, and its token and command are added after it ends.
+          call <- worker_call(engine, name, p$input$path, out, "false")
           began <- clock()
           status <- suppressWarnings(system2(call$program, call$args, stdout = file.path(p$folder, paste0(a$id, ".stdout.txt")),
             stderr = file.path(p$folder, paste0(a$id, ".stderr.txt")), timeout = max(1, floor(allowed))))
           a$wall_sec <- round(clock() - began, 3)
+          a$launch <- launch_token(call)
+          a$command <- command_line(call)
           a$loadavg_after <- readLines("/proc/loadavg")
           a$exit_code <- status
           a$last_phase <- if (file.exists(file.path(out, "phase.txt"))) readLines(file.path(out, "phase.txt")) else "not started"
           a$status <- if (status == 0L && identical(a$last_phase, "complete")) "complete" else
             if (status == 124L) paste("censored at the", if (allowed < attempt_limit) "window budget" else "attempt limit") else "failed"
           a$kept <- keep_evidence(out, file.path(p$folder, a$id), captures = a$status != "complete")
+          active <- NULL
           # No retry: a censored or failed attempt ends this engine's block.
           if (a$status == "complete") {
             done <- c(done, repetition)
@@ -740,11 +773,9 @@ if (command == "measure") {
       utils::write.csv(timings, file.path(record, "timings.csv"), row.names = FALSE)
       utils::write.csv(memory, file.path(record, "memory.csv"), row.names = FALSE)
       utils::write.csv(do.call(rbind, lifecycle), file.path(record, "lifecycle.csv"), row.names = FALSE)
-      # The priming processes: each engine's first one in this container is its
-      # first run after installation; later ones add what a workload compiles anew.
-      first <- timings[timings$repetition == 0L, ]
-      first$first_for_engine <- first$workload == first$workload[match(first$engine, first$engine)]
-      utils::write.csv(first, file.path(record, "priming.csv"), row.names = FALSE)
+      # The priming processes, kept apart. What an engine had already compiled
+      # and cached before its priming process ran is not known here.
+      utils::write.csv(timings[timings$repetition == 0L, ], file.path(record, "priming.csv"), row.names = FALSE)
       whole <- timings[timings$block == "complete" & timings$repetition > 0L, ]
       if (nrow(whole)) {
         spread <- function(x) c(median = stats::median(x), min = min(x), max = max(x), runs = length(x))
@@ -776,7 +807,8 @@ if (command == "measure") {
   # From here on the record is written whatever happened above.
   checkpoint()
   complete <- is.null(failure) && length(cells) == length(chosen) * length(engines) &&
-    all(vapply(cells, function(cell) cell$source %in% c("reused", "timed in this window"), logical(1L)))
+    all(vapply(cells, function(cell) cell$source %in% c("reused", "timed in this window") ||
+      startsWith(cell$source, "not timed:"), logical(1L)))
   write_manifest(if (!is.null(failure)) "failed" else if (complete) "complete" else "incomplete")
   cat("record:", record, "\n")
   if (!is.null(failure)) cat("stopped:", failure, "\n")
@@ -797,72 +829,17 @@ work <- tempfile("qualify_")
 dir.create(work)
 attempts <- list()
 payload <- list()
-for (engine in c(peer, "ledgr")) {
-  out <- file.path(work, engine)
-  identity <- payload_identity(engine, workload_name, input_sha, "true")
-  key <- payload_key(identity)
-  stored <- file.path(payloads, paste0(engine, "-", key))
-  if (file.exists(file.path(stored, "payload.json"))) {
-    meta <- payload_intact(stored, key, payload_required(engine))
-    dir.create(out)
-    stopifnot(file.copy(file.path(stored, names(meta$files)), out))
-    dir.create(file.path(record, engine))
-    stopifnot(file.copy(file.path(stored, names(meta$files)), file.path(record, engine)))
-    attempts[[engine]] <- list(id = paste0(workload_name, "_", engine, "_qualify"), engine = engine,
-      workload = workload_name, mode = "qualify", status = "reused", payload = key,
-      computed_for = meta$computed_for, computed_utc = meta$created_utc)
-    payload[[engine]] <- list(key = key, source = "reused", computed_for = meta$computed_for,
-      computed_utc = meta$created_utc, identity = identity, files = meta$files)
-  } else {
-    call <- worker_call(engine, workload_name, input$path, out, "true")
-    started <- proc.time()[["elapsed"]]
-    # Untimed, so the plan's timing limits do not apply: two hours, then failed.
-    status <- system2(call$program, call$args, stdout = file.path(record, paste0(engine, ".stdout.txt")),
-      stderr = file.path(record, paste0(engine, ".stderr.txt")), timeout = 7200)
-    phase <- if (file.exists(file.path(out, "phase.txt"))) readLines(file.path(out, "phase.txt")) else "not started"
-    attempts[[engine]] <- list(id = paste0(workload_name, "_", engine, "_qualify"), engine = engine,
-      workload = workload_name, mode = "qualify", exit_code = status, last_phase = phase,
-      status = if (status == 0L && identical(phase, "complete")) "complete" else "failed",
-      wall_sec_untimed = round(proc.time()[["elapsed"]] - started), command = command_line(call))
-    if (attempts[[engine]]$status == "complete") {
-      dir.create(file.path(record, engine))
-      kept <- payload_listing(engine, out)
-      stopifnot(file.copy(file.path(out, kept), file.path(record, engine)))
-      created <- now_utc()
-      hashes <- payload_store(stored, out, kept, list(schema = 1L, key = key, identity = identity,
-        computed_for = id, created_utc = created, wall_sec_untimed = attempts[[engine]]$wall_sec_untimed))$files
-      attempts[[engine]]$payload <- key
-      payload[[engine]] <- list(key = key, source = "computed for this record", computed_for = id,
-        computed_utc = created, identity = identity, files = hashes)
-    } else attempts[[engine]]$kept <- keep_evidence(out, file.path(record, engine), captures = TRUE)
-  }
-  # Written after every engine, so the first is on record if the second stops the run.
-  write_json(unname(attempts), file.path(record, "attempts.json"))
-}
-complete <- all(vapply(attempts, function(a) a$status %in% c("complete", "reused"), logical(1L)))
 result <- list(agreement = NA_character_, reason = "an engine did not complete", ratio_admissible = FALSE)
-if (complete) {
-  if (label_pair(workload_name, peer, input$path, file.path(work, "ledgr"), file.path(work, peer), record) == 0L) {
-    comparison <- utils::read.csv(file.path(record, "comparison.csv"))
-    result <- as.list(comparison[c("agreement", "reason", "ratio_admissible")])
-    controls <- utils::read.csv(file.path(record, "controls.csv"))
-    result$controls <- as.list(stats::setNames(controls$control, controls$engine))
-    result$decision_controls <- as.list(stats::setNames(controls$decisions_control, controls$engine))
-  } else {
-    complete <- FALSE
-    result$reason <- "a lifecycle check failed; see qualify.stderr.txt"
-  }
-}
-packages <- utils::installed.packages(lib.loc = c(ledgr$library, .libPaths()))[, c("Package", "Version", "LibPath")]
-utils::write.csv(packages, file.path(record, "packages.csv"), row.names = FALSE)
-not_reference <- c(
-  "the harness was read from a mounted folder; its commit is declared, not verified",
-  "the image is not published; its identifier is declared by the launcher",
-  if (!ledgr$public) "the ledgr commit is not in the public repository")
-writeLines(machine$flags, file.path(record, "cpu_flags.txt"))
-write_json(list(schema = 1L, id = id, created_utc = now_utc(),
-  mode = "qualify", status = if (complete) "complete" else "failed",
-  reference = FALSE, not_reference_because = not_reference,
+failure <- NULL
+checkpoint <- function() write_json(unname(attempts), file.path(record, "attempts.json"))
+# Written when the run starts and again whenever it ends, so a run that is
+# stopped from outside still leaves a readable record.
+write_manifest <- function(status) write_json(list(schema = 1L, id = id, created_utc = now_utc(),
+  mode = "qualify", status = status, failure = failure,
+  reference = FALSE, not_reference_because = c(
+    "the harness was read from a mounted folder; its commit is declared, not verified",
+    "the image is not published; its identifier is declared by the launcher",
+    if (!ledgr$public) "the ledgr commit is not in the public repository"),
   harness = harness(),
   plan = list(path = "suite/plan.md", sha256 = sha256_text(file.path(home, "suite", "plan.md"))),
   ledgr = ledgr[c("requested", "commit", "source", "public", "version", "archive_sha256_observed")],
@@ -875,6 +852,90 @@ write_json(list(schema = 1L, id = id, created_utc = now_utc(),
   cpu = machine[c("model", "flags_sha256", "logical_cpus", "memory_kb", "kernel")],
   command = paste("Rscript bench.R", paste(commandArgs(TRUE), collapse = " ")),
   result = result), file.path(record, "manifest.json"))
+write_manifest("started")
+# The process running when an error or an interrupt arrives: what it wrote so
+# far is copied into the record.
+active <- NULL
+stopped_by <- function(e) {
+  failure <<- if (inherits(e, "interrupt")) "interrupted" else conditionMessage(e)
+  if (!is.null(active)) try(keep_evidence(active$out, active$kept, captures = TRUE), silent = TRUE)
+}
+complete <- FALSE
+tryCatch({
+  for (engine in c(peer, "ledgr")) {
+    out <- file.path(work, engine)
+    identity <- payload_identity(engine, workload_name, input_sha, "true")
+    key <- payload_key(identity)
+    stored <- file.path(payloads, paste0(engine, "-", key))
+    attempt <- list(id = paste0(workload_name, "_", engine, "_qualify"), engine = engine,
+      workload = workload_name, mode = "qualify", payload = key)
+    if (file.exists(file.path(stored, "payload.json"))) {
+      meta <- payload_intact(stored, key, payload_required(engine))
+      dir.create(out)
+      stopifnot(file.copy(file.path(stored, names(meta$files)), out))
+      dir.create(file.path(record, engine))
+      stopifnot(file.copy(file.path(stored, names(meta$files)), file.path(record, engine)))
+      attempts[[engine]] <- c(attempt, list(status = "reused",
+        computed_for = meta$computed_for, computed_utc = meta$created_utc))
+      payload[[engine]] <- list(key = key, source = "reused", computed_for = meta$computed_for,
+        computed_utc = meta$created_utc, identity = identity, files = meta$files)
+    } else {
+      attempts[[engine]] <- c(attempt, list(status = "started", started_utc = now_utc()))
+      checkpoint()
+      active <- list(out = out, kept = file.path(record, engine))
+      call <- worker_call(engine, workload_name, input$path, out, "true")
+      started <- proc.time()[["elapsed"]]
+      # Untimed, so the plan's timing limits do not apply: two hours, then failed.
+      status <- system2(call$program, call$args, stdout = file.path(record, paste0(engine, ".stdout.txt")),
+        stderr = file.path(record, paste0(engine, ".stderr.txt")), timeout = 7200)
+      phase <- if (file.exists(file.path(out, "phase.txt"))) readLines(file.path(out, "phase.txt")) else "not started"
+      attempt <- c(attempt, list(exit_code = status, last_phase = phase,
+        status = if (status == 0L && identical(phase, "complete")) "complete" else "failed",
+        wall_sec_untimed = round(proc.time()[["elapsed"]] - started), command = command_line(call)))
+      if (attempt$status == "complete") {
+        dir.create(file.path(record, engine))
+        kept <- payload_listing(engine, out)
+        stopifnot(file.copy(file.path(out, kept), file.path(record, engine)))
+        created <- now_utc()
+        hashes <- payload_store(stored, out, kept, list(schema = 1L, key = key, identity = identity,
+          computed_for = id, created_utc = created, wall_sec_untimed = attempt$wall_sec_untimed))$files
+        payload[[engine]] <- list(key = key, source = "computed for this record", computed_for = id,
+          computed_utc = created, identity = identity, files = hashes)
+      } else {
+        attempt$kept <- keep_evidence(out, file.path(record, engine), captures = TRUE)
+        # A qualification that ran and failed is known: a timing run carries
+        # the engine as not timed on this workload instead of stopping.
+        dir.create(payloads, recursive = TRUE, showWarnings = FALSE)
+        write_json(list(record = id, status = "failed", last_phase = phase, utc = now_utc()),
+          paste0(stored, ".failed.json"))
+      }
+      active <- NULL
+      attempts[[engine]] <- attempt
+    }
+    # Written after every engine, so the first is on record if the second stops the run.
+    checkpoint()
+  }
+  complete <- all(vapply(attempts, function(a) a$status %in% c("complete", "reused"), logical(1L)))
+  if (complete) {
+    if (label_pair(workload_name, peer, input$path, file.path(work, "ledgr"), file.path(work, peer), record) == 0L) {
+      comparison <- utils::read.csv(file.path(record, "comparison.csv"))
+      result <- as.list(comparison[c("agreement", "reason", "ratio_admissible")])
+      controls <- utils::read.csv(file.path(record, "controls.csv"))
+      result$controls <- as.list(stats::setNames(controls$control, controls$engine))
+      result$decision_controls <- as.list(stats::setNames(controls$decisions_control, controls$engine))
+    } else {
+      complete <- FALSE
+      result$reason <- "a lifecycle check failed; see qualify.stderr.txt"
+    }
+  }
+  packages <- utils::installed.packages(lib.loc = c(ledgr$library, .libPaths()))[, c("Package", "Version", "LibPath")]
+  utils::write.csv(packages, file.path(record, "packages.csv"), row.names = FALSE)
+  writeLines(machine$flags, file.path(record, "cpu_flags.txt"))
+}, error = stopped_by, interrupt = stopped_by)
+complete <- complete && is.null(failure)
+checkpoint()
+write_manifest(if (complete) "complete" else "failed")
 cat("record:", record, "\n")
-cat("result:", if (complete) paste0(result$agreement, " (", result$reason, ")") else result$reason, "\n")
+cat("result:", if (complete) paste0(result$agreement, " (", result$reason, ")") else
+  if (is.null(failure)) result$reason else failure, "\n")
 quit(status = if (complete) 0L else 1L)

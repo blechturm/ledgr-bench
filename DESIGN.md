@@ -7,8 +7,7 @@ more Codex reviews on 2026-12-22, both CHANGES_REQUIRED; what was fixed,
 declined and left open is under "Open after the reviews". Build steps 1 and
 2 are done for 12x90. Of step 3, the four workloads are qualified for ledgr
 `f40f158e` against eight peers, and the memory reading is qualified. Of
-step 4, the timing command is built; no release record exists. The seven
-peers added on 2026-12-22 have not had the review rule 3 asks for.
+step 4, the timing command is built; no release record exists.
 
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is
@@ -295,9 +294,23 @@ study; rebuilding the reuse store from committed records.
 
 ## Open after the reviews
 
-Codex reviewed the code twice on 2026-12-22 (rounds 3 and 4). The review
-texts are not committed here. The fixes to round 4 have not been reviewed;
-the next review is the one the rules require when a peer is admitted.
+Codex reviewed the code three times on 2026-12-22: rounds 3 and 4, and
+round 5 as the review rule 3 asks for when peers are admitted. All three
+returned CHANGES_REQUIRED. The review texts are not committed here. The
+fixes to round 5 have not been reviewed; the next review is the one the
+rules require before a record is published.
+
+Round 5 found every adapter running the plan's strategy, none replacing a
+peer's numbers with ledgr's, and every recorded label supported. Its fixes:
+the launch time is taken immediately before the process starts, not before
+the attempt is written; quantstrat and PyBroker run quietly; bt no longer
+scans its whole history at every pulse; each Python engine checks that its
+environment is exactly what its lock file lists; a peer whose qualification
+failed is carried as not timed instead of stopping the run; a Python peer's
+kept outputs reach the full replay comparison; the plan states each
+adapter's projections; identities carry the whole image; a release name
+must resolve to the commit measured; the priming clocks are no longer
+called a first run after installation.
 
 What the code does now, as far as its own checks and rehearsals show:
 
@@ -334,6 +347,10 @@ Declined, with the reason:
   qualified results and would be refused.
 - A window ledger that survives across invocations. A release run is one
   invocation and refuses a nonzero "already spent".
+- Installing Python packages from built distributions only. lib-pybroker
+  and peewee, which zipline needs, are published as source archives only.
+  They are built from their hashed archives; the tools that build them are
+  held to the lock's date, not to a hash.
 
 Not done, and due before a release record is published:
 

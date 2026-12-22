@@ -36,8 +36,9 @@ snapshot.
 
 At the maintainer's direction. Each is pinned by version and hash in the
 image and runs the same strategy through its own documented workflow. The
-adapters are the October ones, unchanged, except ml4t-backtest's, which is
-new. A peer's outputs are kept as it reports them.
+adapters are the October ones, except ml4t-backtest's, which is new, and
+three that were corrected on the same day, as stated below. A peer's outputs
+are kept as it reports them.
 
 | Peer | Version | Workflow | Adapter |
 | --- | --- | --- | --- |
@@ -82,6 +83,44 @@ the four workloads below.
 
 Every peer is assigned every workload. A peer that fails or does not finish
 a workload is recorded as such; it is not left out.
+
+Correction, 2026-12-22, after the peer-admission review and before any
+timed run. Three October adapters were changed, each for a stated reason,
+and the qualifications of those peers made before the change are superseded:
+
+- **quantstrat and PyBroker run quietly.** quantstrat printed one line per
+  transaction and PyBroker announced each backtest and drew a progress bar,
+  inside the clocks. Console output is not part of the work: where an engine
+  has a switch for it, the adapter uses it (`verbose = FALSE`;
+  `disable_logging()` and `disable_progress_bar()`). bt already did.
+- **bt reads the last eleven rows of its history, not all of it.** October's
+  line dropped empty rows from the whole history at every pulse, which
+  charged bt for work growing with the square of the pulse count.
+- **zipline completes every workload.** Its synthetic calendar is given the
+  input's date range, and an input with several bars per day is written as a
+  minute bundle and run in minute mode. In minute mode cash, equity and
+  holdings at each bar are read from zipline's own portfolio object inside
+  the bar callback, because its result table has one row per day; the daily
+  bars such a bundle must also carry are aggregated from the minute bars and
+  the strategy never reads them.
+
+What each adapter does to an engine's own outputs, beyond renaming columns.
+None computes a fill, a price, a balance or a holding.
+
+- **quantstrat** keeps transactions per instrument and exposes no order
+  across instruments. Its fills are listed instrument by instrument and then
+  put in time order, so within one pulse they are in instrument order. Its
+  label therefore says nothing about quantstrat's own order of one pulse's
+  fills. Its account has one row before the first input pulse, which the
+  comparison leaves out because it compares by pulse. Cash is `End.Eq` minus
+  `Net.Value`.
+- **bt, PyBroker, ml4t-backtest and zipline** report holdings only for
+  instruments that are held. An instrument without a row at a pulse is taken
+  as not held.
+- **ml4t-backtest** is asked to record holdings at every bar
+  (`holdings_sampling = "bar"`), which it does not do by default and which
+  costs it time and memory inside the clocks. Its portfolio rows are those
+  of kind `bar`, and its fills are read in its own `fill_sequence` order.
 
 Environment: `docker/Dockerfile` with `docker/packages.lock.csv` for the R
 packages and one `docker/python/<peer>.lock` per Python peer.
@@ -216,9 +255,11 @@ exactly. A deliberately changed fill must be detected.
   compiled files appeared after the first process and none after. That cost
   is paid once per installation, as R pays for compiling a package when it
   is installed, so it is not charged to each timed process. It is not hidden
-  either: the priming process's clocks are kept and reported apart, as the
-  first run after installation for an engine's first workload in a
-  container. What every fresh process pays, such as importing a package and
+  either: the priming process's clocks are kept and reported apart. They are
+  not called a first run after installation, because an earlier
+  qualification or workload in the same container may already have compiled
+  part of an engine's code; what was cached before a priming process ran is
+  not known. What every fresh process pays, such as importing a package and
   loading its compiled code, stays in the cold clock.
 
 Timed runs need a completed qualification for the same workload, inputs,

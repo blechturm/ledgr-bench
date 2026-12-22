@@ -15,7 +15,11 @@ def run(prepared, trace=False):
             self.scores, self.intent = [], []
             self.above = None
         def __call__(self, target):
-            history = target.universe.loc[:target.now].dropna(how="all")
+            # Only the last rows are needed. Changed 2026-12-22 after review: October's
+            # line dropped empty rows from the whole history at every pulse, which
+            # charged bt for work that grows with the square of the pulse count.
+            # Eleven rows, because bt puts one empty row before the first bar.
+            history = target.universe.loc[:target.now].iloc[-11:].dropna(how="all")
             # Means are native strategy computations over known history, not target imports.
             fast = history.iloc[-5:].mean() if len(history)>=5 else history.iloc[-1]*np.nan
             slow = history.iloc[-10:].mean() if len(history)>=10 else fast*np.nan
