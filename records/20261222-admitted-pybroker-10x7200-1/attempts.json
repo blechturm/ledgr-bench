@@ -1,0 +1,24 @@
+[
+  {
+    "id": "10x7200_pybroker_qualify",
+    "engine": "pybroker",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "payload": "4180e3ffb6e7fb6ab053ee3abc5e7672829d063cd633b70af2e0ad79a6b49715",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 8,
+    "command": "python '/bench/suite/python/run.py' --engine=pybroker --input='/bench/inputs/10x7200.csv' --out='/tmp/Rtmp4nJZ2R/qualify_1220e7f0c/pybroker' --workflow=durable --iterations=1 --trace=true --launch=1797966096.666445"
+  },
+  {
+    "id": "10x7200_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "payload": "daa1f17ad0290957b1e669934a7bbf5031d3664fdd05fd6f539f4cc4198dc5d4",
+    "status": "reused",
+    "computed_for": "20261222-admitted-pmwr-10x7200-1",
+    "computed_utc": "2026-12-22T18:59:19Z"
+  }
+]

@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 import rdata
 warnings.filterwarnings("ignore", message="Missing constructor for R class.*", category=UserWarning)
-INPUTS = Path("C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs")
+INPUTS = Path("C:/Users/<user>/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs")
 PROTECTED = ["R", "src", "tests", "NAMESPACE", "DESCRIPTION", "man", "inst/design"]
 
 def scope():

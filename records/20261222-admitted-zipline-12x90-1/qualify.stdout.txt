@@ -1,0 +1,1 @@
+QUALIFIED 12x90: classified residual (Native score precision exceeds the fixed bound)

@@ -1,5 +1,9 @@
 # The qualification records of 2026-12-22 for all peers
 
+Not current. These records were made before the peer-admission review
+corrected four adapters. The records that replace them are described in
+`records/20261222-admitted-NOTE.md`.
+
 The forty folders `20261222-peers-<peer>-<workload>-1` are the untimed
 qualification of ledgr `f40f158e` against each of eight peers on five
 workloads, in the image built from `docker/` at harness commit `3768e5f`.

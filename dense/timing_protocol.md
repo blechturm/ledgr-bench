@@ -97,8 +97,8 @@ partial cold results and logs, then stop for maintainer disposition.
 ## Runner, checker and four failure demonstrations
 
 ```powershell
-& 'C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/run_timing.ps1' -Out 'C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/records/20261028-pre-c1'
-& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/timing_check.R --records=C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/records/20261028-pre-c1 --gut
+& 'C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/run_timing.ps1' -Out 'C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/records/20261028-pre-c1'
+& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/timing_check.R --records=C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/records/20261028-pre-c1 --gut
 ```
 
 Checker requires all 20 clock cells, ten unique processes, full schemas,

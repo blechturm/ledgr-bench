@@ -22,8 +22,8 @@ ml4t-backtest in Python. [suite/plan.md](suite/plan.md) gives their versions
 and workflows.
 
 What exists so far is agreement, not speed.
-[records/20261222-peers-NOTE.md](records/20261222-peers-NOTE.md) has the
-table: on every workload PMwR, quantstrat, backtrader, vectorbt and
+[records/20261222-admitted-NOTE.md](records/20261222-admitted-NOTE.md) has
+the table: on every workload PMwR, quantstrat, backtrader, vectorbt and
 ml4t-backtest make the same executable decisions and the same trades at the
 same prices as ledgr, and hold the same positions and balances within the
 plan's bounds. PyBroker and bt agree on decisions only, and zipline does
@@ -58,11 +58,11 @@ To replay a committed record:
 
 ```
 docker run --rm -v "$PWD:/bench:ro" ledgr-bench \
-  Rscript /bench/bench.R reproduce --record=/bench/records/20261222-peers-pmwr-12x90-1
+  Rscript /bench/bench.R reproduce --record=/bench/records/20261222-admitted-pmwr-12x90-1
 ```
 
 The replay needs the image the record was made in, which is the image this
-commit builds for the `20261222-peers-*` records. It fetches the harness
+commit builds for the `20261222-admitted-*` records. It fetches the harness
 and ledgr at the commits the record's manifest names, checks the harness
 files against the hashes in the manifest, runs both engines again and
 compares the outputs with the record. On the CPU the record names they must be identical; on another CPU
@@ -89,12 +89,15 @@ commands in that history are relative to the ledgr package root.
   large ones are not committed: a run makes them again from the recorded
   recipe and refuses a file that does not match its committed hash.
 - `suite/`: the harness. ledgr runs through its current public API. The
-  peers' adapters are the October ones, unchanged, except ml4t-backtest's,
-  which is new.
-- `records/`: the folders named `20261222-peers-*` are the current
-  qualifications, made in the image this commit builds. `20261222-pmwr131-*`
-  and `20261222-pmwr-*` are earlier ones against PMwR 1.3-1 and 1.3-0, each
-  in the image of its time. Everything older, and
+  peers' adapters are the October ones, except ml4t-backtest's, which is
+  new, and four that were corrected after review; the plan states each
+  correction. The other October scripts in `suite/` and `dense/` are
+  history and are not used by `bench.R`.
+- `records/`: the folders named `20261222-admitted-*` are the current
+  qualifications, made in the image this commit builds. `20261222-peers-*`
+  are the same qualifications before four adapters were corrected.
+  `20261222-pmwr131-*` and `20261222-pmwr-*` are earlier ones against PMwR
+  1.3-1 and 1.3-0, each in the image of its time. Everything older, and
   `reports/`, was measured in October on earlier ledgr builds and is
   history; it does not qualify current ledgr.
 - `dense/`: a historical copy. ledgr's dense oracle is owned and maintained

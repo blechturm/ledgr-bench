@@ -37,7 +37,7 @@ snapshot.
 At the maintainer's direction. Each is pinned by version and hash in the
 image and runs the same strategy through its own documented workflow. The
 adapters are the October ones, except ml4t-backtest's, which is new, and
-three that were corrected on the same day, as stated below. A peer's outputs
+four that were corrected on the same day, as stated below. A peer's outputs
 are kept as it reports them.
 
 | Peer | Version | Workflow | Adapter |
@@ -85,7 +85,7 @@ Every peer is assigned every workload. A peer that fails or does not finish
 a workload is recorded as such; it is not left out.
 
 Correction, 2026-12-22, after the peer-admission review and before any
-timed run. Three October adapters were changed, each for a stated reason,
+timed run. Four October adapters were changed, each for a stated reason,
 and the qualifications of those peers made before the change are superseded:
 
 - **quantstrat and PyBroker run quietly.** quantstrat printed one line per

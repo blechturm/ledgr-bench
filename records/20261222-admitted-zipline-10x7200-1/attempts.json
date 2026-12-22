@@ -1,0 +1,24 @@
+[
+  {
+    "id": "10x7200_zipline_qualify",
+    "engine": "zipline",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "payload": "c2c577378b39b10a5ffd6c43df93b5f0795b042051cce72d31a2a1ed37755c7b",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 31,
+    "command": "python '/bench/suite/python/run.py' --engine=zipline --input='/bench/inputs/10x7200.csv' --out='/tmp/RtmpyeColj/qualify_15d6507d7/zipline' --workflow=durable --iterations=1 --trace=true --launch=1797966135.426099"
+  },
+  {
+    "id": "10x7200_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "10x7200",
+    "mode": "qualify",
+    "payload": "daa1f17ad0290957b1e669934a7bbf5031d3664fdd05fd6f539f4cc4198dc5d4",
+    "status": "reused",
+    "computed_for": "20261222-admitted-pmwr-10x7200-1",
+    "computed_utc": "2026-12-22T18:59:19Z"
+  }
+]

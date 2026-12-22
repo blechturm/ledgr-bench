@@ -1,0 +1,24 @@
+[
+  {
+    "id": "12x90_quantstrat_qualify",
+    "engine": "quantstrat",
+    "workload": "12x90",
+    "mode": "qualify",
+    "payload": "4e41ce8b01b6daa3175249c63a25ad79378f0a58d5dd5c71916f2c37c3b37d13",
+    "exit_code": 0,
+    "last_phase": "complete",
+    "status": "complete",
+    "wall_sec_untimed": 2,
+    "command": "Rscript --vanilla '/bench/suite/run.R' --engine=quantstrat --input='/bench/inputs/12x90.csv' --out='/tmp/RtmpiIBzwn/qualify_1185628c4/quantstrat' --workflow=durable --iterations=1 --trace=true --library='/usr/local/lib/R/site-library' --launch=1797965836.005456"
+  },
+  {
+    "id": "12x90_ledgr_qualify",
+    "engine": "ledgr",
+    "workload": "12x90",
+    "mode": "qualify",
+    "payload": "b9250cf270b10403ba507d0787eae03f3f417461d6bffc1f53ccf7316e9e1019",
+    "status": "reused",
+    "computed_for": "20261222-admitted-pmwr-12x90-1",
+    "computed_utc": "2026-12-22T18:57:13Z"
+  }
+]

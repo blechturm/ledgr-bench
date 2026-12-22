@@ -1,5 +1,5 @@
 param([ValidateSet('functions','witness','child','hostwitness','lifetimewitness')][string]$SamplerMode='functions', [string]$WitnessOut,
-  [string]$PeerLibrary='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated')
+  [string]$PeerLibrary='C:/Users/<user>/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated')
 $ErrorActionPreference = 'Stop'
 function Get-ObservedPhase([string]$Path) {
   if (-not (Test-Path -LiteralPath $Path)) { return 'startup' }

@@ -1,0 +1,1 @@
+QUALIFIED 1166x252: classified residual (Native score precision exceeds the fixed bound)

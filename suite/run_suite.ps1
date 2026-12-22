@@ -8,14 +8,14 @@ param(
   [string]$OnlyShapes='',
   [string]$AttemptPrefix='',
   [string]$CompletedAttempts='',
-  [string]$VectorbtPython='C:/Users/maxth/.cache/ledgr-peer-benchmark/vectorbt-ws5-20261031/Scripts/python.exe',
+  [string]$VectorbtPython='C:/Users/<user>/.cache/ledgr-peer-benchmark/vectorbt-ws5-20261031/Scripts/python.exe',
   [ValidateSet(14400,21600)][int]$DenseBudgetSeconds=14400,
   [ValidateSet('none','vectorbt')][string]$DiagnosticPair='none',
   [string[]]$OnlyEngines=@(),
-  [string]$Inputs='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs',
-  [string]$Python='C:/Users/maxth/.cache/ledgr-peer-benchmark/native-python-ws5-20261031/Scripts/python.exe',
-  [string]$Library='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated',
-  [string]$ProductLibrary='C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-library-891c23c8'
+  [string]$Inputs='C:/Users/<user>/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs',
+  [string]$Python='C:/Users/<user>/.cache/ledgr-peer-benchmark/native-python-ws5-20261031/Scripts/python.exe',
+  [string]$Library='C:/Users/<user>/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated',
+  [string]$ProductLibrary='C:/Users/<user>/AppData/Local/Temp/ledgr-ws3-library-891c23c8'
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'memory.ps1')

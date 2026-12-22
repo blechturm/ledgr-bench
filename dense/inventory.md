@@ -55,8 +55,8 @@ failure sensitivity. No new driver invokes/imports A0.
 Reproduce from any cwd (use a new scratch --out each time):
 
 ```powershell
-& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/check.R --pkg=C:/Users/maxth/ledgr-wt/ws3-peer-oracle --out=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-review-check
-& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/gut.R --pkg=C:/Users/maxth/ledgr-wt/ws3-peer-oracle --out=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-review-gut
+& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/check.R --pkg=C:/Users/<user>/ledgr-wt/ws3-peer-oracle --out=C:/Users/<user>/AppData/Local/Temp/ledgr-ws3-review-check
+& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/<user>/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/gut.R --pkg=C:/Users/<user>/ledgr-wt/ws3-peer-oracle --out=C:/Users/<user>/AppData/Local/Temp/ledgr-ws3-review-gut
 ```
 
 Scope: package/test/design diff and new-file inventory unchanged across runs.

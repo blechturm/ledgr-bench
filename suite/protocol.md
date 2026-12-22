@@ -234,7 +234,7 @@ cut3_workstream4_review.md. The R dependency lock now gives exact native URLs
 for all19 packages, installed in dependency order and checked together in
 an explicit temporary library; user/site libraries are excluded for R peers.
 The measured original library remains unchanged. The corrected default is
-C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated;
+C:/Users/<user>/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated;
 setup.R takes that path as its first argument. Source archives require the
 recorded Windows R/Rtools toolchain. Missing archives or mismatched versions
 fail rather than replacing pins with current versions.
@@ -249,11 +249,11 @@ on both sides, required outputs, actual ledgr book IDs and financial controls
 before accepting a ratio flag. The shared D2 gut covers insufficient repeats.
 Zipline's next-session CLOSE execution is disclosed alongside bundle rounding.
 
-Correction qualification: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-correction1-scratch
+Correction qualification: C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-correction1-scratch
 has an empty all-nine native diff using the fully restored R peer library;
-C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-correction1-guts passes all
+C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-correction1-guts passes all
 financial/record/cash/DONE-run/insufficient-repeat controls. Host boundaries
-pass in C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-correction1-host-guts.
+pass in C:/Users/<user>/AppData/Local/Temp/ledgr-peer-ws4-correction1-host-guts.
 These correctness probes do not restart headline clocks. The measured runtime
 remains bbfdba14, with18 completed pairs and no eligible ratio.
 

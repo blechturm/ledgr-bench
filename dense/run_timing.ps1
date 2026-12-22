@@ -1,6 +1,6 @@
 param(
   [Parameter(Mandatory=$true)][string]$Out,
-  [string]$Root = 'C:/Users/maxth/ledgr-wt/ws3-peer-oracle',
+  [string]$Root = 'C:/Users/<user>/ledgr-wt/ws3-peer-oracle',
   [string]$SourceRevision = '891c23c8'
 )
 $ErrorActionPreference = 'Stop'

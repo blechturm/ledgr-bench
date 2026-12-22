@@ -117,14 +117,14 @@ if(identical(dense_arg("gut"),"true")) {
     status <- system2("C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe",c("--vanilla",shQuote(file.path(here,"run.R")),
       "--engine=ledgr",paste0("--gut=",kind),paste0("--out=",shQuote(out)),
       paste0("--input=",shQuote(file.path(dense_arg("inputs"),"12x90.csv"))),
-      "--library=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-library-891c23c8",
+      "--library=C:/Users/<user>/AppData/Local/Temp/ledgr-ws3-library-891c23c8",
       if(identical(dense_arg("session-scratch"),"true")) "--iterations=10"),
       stdout=file.path(guts,paste0(kind,".stdout")),stderr=file.path(guts,paste0(kind,".stderr")))
     if(kind=="reuse") stopifnot(status==0L,!identical(suite_read(out)$equity,suite_read(out,"warm")$equity)) else
       stopifnot(status!=0L,any(grepl("Completed-run reuse detected",readLines(file.path(guts,paste0(kind,".stderr"))))))
   }
   for(kind in c("retention","retention-gut")) {
-    status <- system2(dense_arg("python","C:/Users/maxth/.cache/ledgr-peer-benchmark/native-python-ws5-20261031/Scripts/python.exe"),
+    status <- system2(dense_arg("python","C:/Users/<user>/.cache/ledgr-peer-benchmark/native-python-ws5-20261031/Scripts/python.exe"),
       c(shQuote(file.path(here,"python/record_io.py")),"--engine=backtrader",paste0("--probe=",kind),
         paste0("--input=",shQuote(file.path(dense_arg("inputs"),"12x90.csv"))),
         paste0("--out=",shQuote(file.path(guts,kind))),paste0("--launch=",format(as.numeric(Sys.time()),scientific=FALSE,digits=16))),
