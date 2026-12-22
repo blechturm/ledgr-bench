@@ -135,7 +135,7 @@ cpu <- function() {
   on.exit(unlink(temp))
   writeLines(flags, temp)
   list(model = field("model name"), flags_sha256 = sha256(temp), flags = paste(flags, collapse = " "),
-    logical_cpus = as.integer(system("nproc", intern = TRUE)),
+    logical_cpus = length(grep("^processor\\s*:", info)),
     memory_kb = as.numeric(gsub("[^0-9]", "", grep("^MemTotal", readLines("/proc/meminfo"), value = TRUE))),
     kernel = system("uname -r", intern = TRUE))
 }
@@ -250,7 +250,7 @@ write_json(list(schema = 1L, id = id, created_utc = format(Sys.time(), "%Y-%m-%d
   harness = harness(),
   plan = list(path = "suite/plan_pmwr_slice.md", sha256 = sha256_text(file.path(home, "suite", "plan_pmwr_slice.md"))),
   ledgr = ledgr[c("requested", "commit", "source", "public", "version", "archive_sha256_observed")],
-  peers = list(PMwR = as.character(utils::packageVersion("PMwR"))),
+  peers = list(PMwR = unname(utils::installed.packages()["PMwR", "Version"])),
   environment = c(environment, list(image = image, image_is = "declared by the launcher")),
   workload = list(name = workload_name, runs_per_arm = workload$iterations,
     input = paste0("inputs/", workload$input, ".csv"), input_sha256 = input_sha),
