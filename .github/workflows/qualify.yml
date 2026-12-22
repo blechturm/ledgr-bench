@@ -1,0 +1,27 @@
+# Agreement checks only. This workflow never times anything.
+name: qualify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image and check every package against the lock file
+        run: docker build -t ledgr-bench docker
+      - name: Replay the committed record from its manifest
+        run: >
+          docker run --rm -v "$PWD:/bench:ro" ledgr-bench
+          Rscript /bench/bench.R reproduce
+          --record=/bench/records/20261222-pmwr-12x90-qualify-2
+      - name: Qualify with the current harness
+        run: >
+          docker run --rm -v "$PWD:/bench:ro" ledgr-bench
+          Rscript /bench/bench.R qualify
+          --ledgr=a25ec6f2db04068c57702296d9deb8e6b6799ddf
+          --workload=12x90 --records=/tmp/records
+          --harness-commit=${{ github.sha }} --harness-dirty=false

@@ -2,7 +2,8 @@
 
 Status: accepted by the maintainer on 2026-12-22. Drafted by Claude; Codex
 reviewed it twice, and round 2 returned PASS_AFTER_PATCHES with its three
-patches applied. Nothing here is built yet.
+patches applied. Build steps 1 and 2 are done for 12x90; steps 3 and 4 are
+not.
 
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is

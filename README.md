@@ -44,8 +44,23 @@ container, runs both engines on the committed input file, and writes a
 record under `records/`. Qualification checks agreement and never times.
 [DESIGN.md](DESIGN.md) states what a record promises and
 [suite/plan_pmwr_slice.md](suite/plan_pmwr_slice.md) is the plan the runs
-follow. Timed runs and replaying a record from its manifest are not built
-yet.
+follow.
+
+To replay a committed record:
+
+```
+docker run --rm -v "$PWD:/bench:ro" ledgr-bench \
+  Rscript /bench/bench.R reproduce --record=/bench/records/20261222-pmwr-12x90-qualify-2
+```
+
+The replay fetches the harness and ledgr at the commits the record's
+manifest names, checks the harness files against the hashes in the
+manifest, runs both engines again and compares the outputs with the
+record. On the CPU the record names they must be identical; on another CPU
+decisions, fills and holdings must be identical and prices and balances
+within the plan's bounds. CI does this on every push.
+
+Timed runs are not built yet.
 
 ## What is here
 

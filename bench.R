@@ -1,7 +1,8 @@
 # ledgr-bench entry point. Runs inside the image built from docker/Dockerfile:
 #
-#   Rscript bench.R inputs  --ledgr=<tag|branch|commit> --workload=<name>
-#   Rscript bench.R qualify --ledgr=<tag|branch|commit> --workload=<name>
+#   Rscript bench.R inputs    --ledgr=<tag|branch|commit> --workload=<name>
+#   Rscript bench.R qualify   --ledgr=<tag|branch|commit> --workload=<name>
+#   Rscript bench.R reproduce --record=records/<id>
 #
 # --ledgr-archive=<file> takes a `git archive` of a ledgr commit instead of
 # fetching one. See DESIGN.md for what a record promises.
@@ -153,17 +154,69 @@ harness <- function() list(repository = "https://github.com/blechturm/ledgr-benc
 write_json <- function(x, file) jsonlite::write_json(x, file, auto_unbox = TRUE, pretty = TRUE,
   digits = NA, null = "null", na = "null")
 
-if (!command %in% c("inputs", "qualify")) stop("commands: inputs, qualify")
+if (!command %in% c("inputs", "qualify", "reproduce")) stop("commands: inputs, qualify, reproduce")
 do.call(Sys.setenv, as.list(settings))
 environment <- check_environment()
 cache <- arg("cache", "/tmp/ledgr-bench")
 dir.create(cache, recursive = TRUE, showWarnings = FALSE)
+rscript <- file.path(R.home("bin"), "Rscript")
+
+if (command == "reproduce") {
+  # Replay a record from its manifest: the harness and ledgr are fetched by
+  # the commits it names, never by a name or a current default.
+  recorded <- normalizePath(arg("record"), winslash = "/")
+  manifest <- jsonlite::fromJSON(file.path(recorded, "manifest.json"), simplifyVector = FALSE)
+  stopifnot(identical(manifest$schema, 1L), identical(manifest$mode, "qualify"),
+    identical(manifest$status, "complete"))
+  if (!identical(manifest$environment$lock_sha256, environment$lock_sha256))
+    stop("this image is not the environment the record was made in")
+  commit <- manifest$harness$commit
+  archive <- arg("harness-archive", file.path(cache, paste0("ledgr-bench-", commit, ".tar.gz")))
+  if (!file.exists(archive)) utils::download.file(
+    paste0("https://github.com/blechturm/ledgr-bench/archive/", commit, ".tar.gz"), archive,
+    quiet = TRUE, mode = "wb")
+  stopifnot(identical(archive_commit(archive), commit))
+  tree <- tempfile("harness_")
+  dir.create(tree)
+  utils::untar(archive, exdir = tree)
+  old <- file.path(tree, list.files(tree)[1L])
+  # The record's file hashes now prove the commit its launcher only declared.
+  for (file in names(manifest$harness$files)) if (!identical(sha256_text(file.path(old, file)), manifest$harness$files[[file]]))
+    stop("harness commit ", commit, " does not contain the recorded ", file)
+  out <- arg("out", tempfile("replay_"))
+  if (file.exists(out)) stop("output exists and is never overwritten: ", out)
+  dir.create(out, recursive = TRUE)
+  status <- system2(rscript, c(shQuote(file.path(old, "bench.R")), "qualify",
+    paste0("--ledgr=", manifest$ledgr$commit), paste0("--workload=", manifest$workload$name),
+    "--id=replay", paste0("--records=", shQuote(out)), paste0("--cache=", shQuote(cache)),
+    paste0("--harness-commit=", commit), "--harness-dirty=false"))
+  if (status != 0L) stop("the replayed run did not complete")
+  status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "replay.R")),
+    paste0("--recorded=", shQuote(recorded)), paste0("--replay=", shQuote(file.path(out, "replay"))),
+    paste0("--input=", shQuote(file.path(old, manifest$workload$input))), paste0("--out=", shQuote(out))))
+  if (status != 0L) stop("the replay comparison failed")
+  rows <- utils::read.csv(file.path(out, "replay_comparison.csv"))
+  machine <- cpu()
+  same_cpu <- identical(machine$model, manifest$cpu$model) && identical(machine$flags_sha256, manifest$cpu$flags_sha256)
+  label <- utils::read.csv(file.path(out, "replay", "comparison.csv"))$agreement
+  passed <- identical(label, manifest$result$agreement) &&
+    (if (same_cpu) all(rows$verdict == "exact") else all(rows$verdict %in% c("exact", "within bounds")))
+  write_json(list(schema = 1L, replays = manifest$id, created_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+    harness_commit_verified = commit, ledgr_commit = manifest$ledgr$commit,
+    same_cpu_as_record = same_cpu, required = if (same_cpu) "exact" else "exact or within bounds",
+    engines = rows, label_recorded = manifest$result$agreement, label_replayed = label,
+    cpu = machine[c("model", "flags_sha256", "logical_cpus", "memory_kb", "kernel")],
+    passed = passed), file.path(out, "replay.json"))
+  cat("replay of ", manifest$id, ": ", paste(rows$engine, rows$verdict, collapse = "; "),
+    if (same_cpu) " on the recorded CPU" else " on a different CPU", "; label ", label,
+    if (passed) " -- PASSED\n" else " -- FAILED\n", sep = "")
+  quit(status = if (passed) 0L else 1L)
+}
 workload_name <- arg("workload")
 workload <- workloads[[workload_name]]
 if (is.null(workload)) stop("unknown workload: ", workload_name)
 ledgr <- setup_ledgr(environment, cache)
 cat("ledgr", ledgr$version, "at", ledgr$commit, "\n")
-rscript <- file.path(R.home("bin"), "Rscript")
 
 if (command == "inputs") {
   # Made once per input by the unchanged October recipe; never regenerated.
@@ -230,6 +283,8 @@ if (complete) {
   if (status == 0L) {
     comparison <- utils::read.csv(file.path(record, "comparison.csv"))
     result <- as.list(comparison[c("agreement", "reason", "ratio_admissible")])
+    controls <- utils::read.csv(file.path(record, "controls.csv"))
+    result$controls <- as.list(stats::setNames(controls$control, controls$engine))
   } else {
     complete <- FALSE
     result$reason <- "a lifecycle check failed; see qualify.stderr.txt"
