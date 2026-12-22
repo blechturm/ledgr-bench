@@ -1,13 +1,19 @@
-# Install the bench packages from the image's dated snapshot and check every
-# downloaded archive against the lock file. A mismatch stops the build.
+# Install the bench packages from the image's dated snapshot, except those
+# named in `later`, and check every downloaded archive against the lock file.
+# A mismatch stops the build.
 home <- "/opt/ledgr-bench"
 wanted <- c(
   "PMwR", "TTR",                                                   # peer and its indicator
   "collapse", "codetools", "DBI", "digest", "duckdb", "rlang",     # ledgr imports
   "tibble", "yyjsonr", "cpp11",
   "jsonlite")                                                      # harness
+# A package named here comes from a later snapshot than the image's; every
+# other package, its dependencies included, stays on the image's snapshot.
+# PMwR 1.3-1 (CRAN, 2026-11-19) fixes the journal prices of 1.3-0.
+later <- c(PMwR = "https://p3m.dev/cran/__linux__/noble/2026-11-24")
 options(timeout = 600)
 available <- utils::available.packages()
+for (package in names(later)) available[package, ] <- utils::available.packages(repos = later[[package]])[package, ]
 closure <- unique(c(wanted, unlist(tools::package_dependencies(wanted, db = available,
   which = c("Depends", "Imports", "LinkingTo"), recursive = TRUE))))
 base <- rownames(utils::installed.packages(priority = "base"))
@@ -20,7 +26,7 @@ observed <- data.frame(package = got[, 1L],
   version = unname(available[got[, 1L], "Version"]),
   file = basename(got[, 2L]),
   sha256 = unname(tools::sha256sum(got[, 2L])),
-  snapshot = getOption("repos")[["CRAN"]])
+  snapshot = ifelse(got[, 1L] %in% names(later), later[got[, 1L]], getOption("repos")[["CRAN"]]))
 observed <- observed[order(observed$package), ]
 utils::write.csv(observed, file.path(home, "packages.observed.csv"), row.names = FALSE)
 lock <- utils::read.csv(file.path(home, "packages.lock.csv"), colClasses = "character")

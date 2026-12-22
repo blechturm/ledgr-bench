@@ -15,11 +15,20 @@ are the October ones, unchanged.
 - **ledgr**, at the commit each record names, through its installed public
   API: `ledgr_snapshot_from_csv()`, `ledgr_experiment()`, `ledgr_run()` and
   `ledgr_results()`. Adapter: `suite/ledgr.R`.
-- **PMwR 1.3-0**, from the image's dated CRAN snapshot, through `btest()`
+- **PMwR 1.3-1**, pinned by name and hash in the image, through `btest()`
   with an OHLC list, `lag = 1`, `trade.at.open = TRUE`, `b = 1`, `tc = 0`,
   `final.position = FALSE`, and `journal()`. Adapter: `suite/r_peers/pmwr.R`,
   unchanged from October. Workflow source:
   https://search.r-project.org/CRAN/refmans/PMwR/html/btest.html
+
+Correction, 2026-12-22, at the maintainer's direction and before any release
+timing: the peer is PMwR 1.3-1 (CRAN, 2026-11-19), not 1.3-0. Its release
+notes say 1.3-0 reported close prices in the journal despite
+`trade.at.open`, which is the difference the 1.3-0 qualifications recorded.
+Nothing is inherited from 1.3-0: every workload is qualified again, and the
+label each gets is what that qualification shows. The 1.3-0 records stay as
+records of 1.3-0. Every other package stays on the image's 2026-10-28
+snapshot.
 
 Environment: `docker/Dockerfile` with `docker/packages.lock.csv`.
 
@@ -105,9 +114,9 @@ No wider bound, percentage tolerance or exclusion of near ties.
   differs. Absolute clocks are shown side by side, with no ratio.
 - **Classified residual:** averages or decisions differ.
 
-PMwR 1.3-0 is expected to be "same decisions only": with
-`trade.at.open = TRUE` it fills at the open but its journal reports closes.
-Its prices are kept as reported.
+PMwR 1.3-0 was "same decisions only": with `trade.at.open = TRUE` it filled
+at the open but its journal reported closes. No label is expected of 1.3-1
+in advance. A peer's prices are kept as it reports them.
 
 Each engine's second run in the same process must reproduce its first
 exactly. A deliberately changed fill must be detected.

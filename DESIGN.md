@@ -54,7 +54,7 @@ builds the ledgr it names. `qualify` always runs the pair.
 - `measure` needs a completed `qualify` for the same workload, inputs,
   engines, ledgr commit, engine files and image. The label does not block
   timing. It decides only whether a ratio may be shown: a same-decisions-only
-  pair, such as ledgr and PMwR 1.3-0 today, gets absolute clocks side by side
+  pair, such as ledgr and PMwR 1.3-0 were, gets absolute clocks side by side
   and no ratio.
 
 ## Compute once
@@ -134,7 +134,11 @@ commit.
 - The lock file lists every installed package with version, source and
   SHA-256. Peers taken from GitHub are pinned by commit and archive hash.
 - A different set of packages means a new image, which is a new environment.
-  One record never mixes environments.
+  One record never mixes environments, and a record is replayed in the image
+  it was made in.
+- One package can be taken from a later snapshot than the image's, by name,
+  while its dependencies stay where they are. The lock file records the
+  snapshot of every package. PMwR 1.3-1 is pinned this way since 2026-12-22.
 - Python peers, when they arrive, keep their `uv` lock files.
 
 ## Inputs
@@ -302,7 +306,7 @@ rule names Windows metrics.
 
 ## Scope
 
-- First: ledgr against PMwR 1.3-0 on 10x7200, 1166x252, 20x23400 and
+- First: ledgr against PMwR (1.3-1 since 2026-12-22) on 10x7200, 1166x252, 20x23400 and
   12x90_N100, as revision 35 defines.
 - After ledgr v0.3.0: quantstrat, backtrader, bt, zipline-reloaded and
   PyBroker. `ml4t-backtest` is a parked candidate, not an assignment.
