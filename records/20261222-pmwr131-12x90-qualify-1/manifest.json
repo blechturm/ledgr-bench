@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "id": "20261222-pmwr131-12x90-qualify-1",
+  "created_utc": "2026-12-22T16:29:41Z",
+  "mode": "qualify",
+  "status": "complete",
+  "reference": false,
+  "not_reference_because": ["the harness was read from a mounted folder; its commit is declared, not verified", "the image is not published; its identifier is declared by the launcher"],
+  "harness": {
+    "repository": "https://github.com/blechturm/ledgr-bench",
+    "commit": "405732b73cddb5b44b7ac900a452e37a6c819583",
+    "commit_is": "declared by the launcher",
+    "uncommitted_changes": "false",
+    "files": {
+      "bench.R": "7646ce239c2504852e4b7a2693d62a67ce7b5dad9a89338ad0247b69eb17d0d3",
+      "dense/native.R": "fb946366a879decfd19e9876f310fec7637761cc1184ec507912dbf1337be35f",
+      "dense/recipes.R": "d78d9d3e4507d58e220da7659ba608d3f7133f834f96fbceb8106f7156c6f246",
+      "docker/Dockerfile": "88a28e71b1550cca0922a70600c6503bd2e024e96f20ee31a03ad32bed6c8de2",
+      "docker/install.R": "80a864c8d06f87d7066d6387cfae4421ae0696f7863c9a05854abece19c11291",
+      "docker/packages.lock.csv": "caec11729105ccc17728872dd3ffc1532effd9a3677730c12aedf793147eed1e",
+      "suite/collect.R": "80eef8f9918e0174641bf25c5a5ecabc15c3916c4d5d27f349db1fee3d85fa1c",
+      "suite/geometry.R": "52202ee369837afbf57ebf8650486e092a89f5fcf3f3d3cb71559126d5242299",
+      "suite/ledgr.R": "87b2de2d0aced25db8478bc0c1e5abbe38a29edfb3da4df7f9b70a2ed700a589",
+      "suite/memory_check.R": "05b08df0212233a4f77ad4a8a29cf086e965b46539fe2f8191a7a07361188eba",
+      "suite/memory.R": "4aee5d08c547f6678758c2e274193717cd15e50766ab2aaa63174484913357db",
+      "suite/plan_pmwr_slice.md": "e3ebc5ab14afc745402d0a291820b9622ea20410a2b8119a45ed0b1053d3809a",
+      "suite/qualify.R": "88bfdae722820a33b90fc36d635850b2d66e58f9872f150073664bdd3d9b57bd",
+      "suite/r_peers/pmwr.R": "8bf53b88f8060ba08fb36a607bd140952735623360b6e1694632c47a5008ef45",
+      "suite/records.R": "55e13706866bcdd6f02c9bc6f3defc39d409b8bbf79f46f9143403260407f379",
+      "suite/replay.R": "401128a94da21fc233c24a508aa1d3101cf8a0ee26ca26f896dd8cb994ad3102",
+      "suite/run.R": "bb9079604b41d02da89083b558d622447cab56d60bd4832426fb378ddc0347c5"
+    }
+  },
+  "plan": {
+    "path": "suite/plan_pmwr_slice.md",
+    "sha256": "e3ebc5ab14afc745402d0a291820b9622ea20410a2b8119a45ed0b1053d3809a"
+  },
+  "ledgr": {
+    "requested": "f40f158eb1397686e823b330451f5f1274a4bfe8",
+    "commit": "f40f158eb1397686e823b330451f5f1274a4bfe8",
+    "source": "https://github.com/blechturm/ledgr",
+    "public": true,
+    "version": "0.3.0",
+    "archive_sha256_observed": "d5c2f364408566ef848e1d73494f1f889f0f5ccd698b969f274d1aba3550b734"
+  },
+  "peers": {
+    "PMwR": "1.3-1"
+  },
+  "payloads": {
+    "pmwr": {
+      "key": "d6df6b378c3d67801ee8d253a755542c227214ec48b1aa97d2d8d79e3ddf9b96",
+      "source": "computed for this record",
+      "computed_for": "20261222-pmwr131-12x90-qualify-1",
+      "computed_utc": "2026-12-22T16:29:16Z",
+      "identity": {
+        "engine": "pmwr",
+        "version": "1.3-1",
+        "image_declared": "sha256:7b7faef2d64050341e06cc3949f74f43ecc7619840d56055e8a1e2a1e4559f2f",
+        "base_image": "rocker/r-ver:4.6.1@sha256:780bc87219250a6dfffef6c812999731986fd94d8d5f7e572d1157c923d1b4bb",
+        "lock_sha256": "caec11729105ccc17728872dd3ffc1532effd9a3677730c12aedf793147eed1e",
+        "input_sha256": "733e76335622e5eb0df13884ba164d10c7576ea29987fbc6a650673b4978c849",
+        "workload": "12x90",
+        "launch": "--workflow=durable --iterations=1 --trace=true",
+        "settings": "TZ=UTC;OMP_NUM_THREADS=1;OPENBLAS_NUM_THREADS=1;MKL_NUM_THREADS=1",
+        "cpu_model": "12th Gen Intel(R) Core(TM) i9-12900K",
+        "cpu_flags_sha256": "94724a35decd83919feb5322fed5779c231dfdd713f313a79aef1b4ca5998d2d",
+        "suite/run.R": "bb9079604b41d02da89083b558d622447cab56d60bd4832426fb378ddc0347c5",
+        "suite/memory.R": "4aee5d08c547f6678758c2e274193717cd15e50766ab2aaa63174484913357db",
+        "dense/native.R": "fb946366a879decfd19e9876f310fec7637761cc1184ec507912dbf1337be35f",
+        "dense/recipes.R": "d78d9d3e4507d58e220da7659ba608d3f7133f834f96fbceb8106f7156c6f246",
+        "suite/r_peers/pmwr.R": "8bf53b88f8060ba08fb36a607bd140952735623360b6e1694632c47a5008ef45",
+        "docker/Dockerfile": "88a28e71b1550cca0922a70600c6503bd2e024e96f20ee31a03ad32bed6c8de2",
+        "docker/install.R": "80a864c8d06f87d7066d6387cfae4421ae0696f7863c9a05854abece19c11291"
+      },
+      "files": {
+        "cold_native.rds": "2ae2af755c703c5532ca47d63859c16f34296194c56589d518e78771618e28d8",
+        "warm_native.rds": "4242a9356eb9f342c79580027fc47e55c8a2eb997d00ad98bddba26adafa7bdd",
+        "cold_books.csv": "da8adabd55ce1d2f60d4aa3b4039309fcaf425029b12ecfb7d41e48bc5a2ee6e",
+        "warm_books.csv": "9b2061e2c3c055df171ca33e5c7c3388f98d437f56fb37f3c6cc976f7c786b58",
+        "environment.txt": "c01b0a4b60f5ee670b37e5630122cb44ad0804a9dad97e9276d6b67f0bf64f1b"
+      }
+    },
+    "ledgr": {
+      "key": "99eb92b09d1d63d1bd37d00fce0c593952734c2b9ed838d7ec0f1a48c47efdec",
+      "source": "computed for this record",
+      "computed_for": "20261222-pmwr131-12x90-qualify-1",
+      "computed_utc": "2026-12-22T16:29:41Z",
+      "identity": {
+        "engine": "ledgr",
+        "version": "f40f158eb1397686e823b330451f5f1274a4bfe8",
+        "image_declared": "sha256:7b7faef2d64050341e06cc3949f74f43ecc7619840d56055e8a1e2a1e4559f2f",
+        "base_image": "rocker/r-ver:4.6.1@sha256:780bc87219250a6dfffef6c812999731986fd94d8d5f7e572d1157c923d1b4bb",
+        "lock_sha256": "caec11729105ccc17728872dd3ffc1532effd9a3677730c12aedf793147eed1e",
+        "input_sha256": "733e76335622e5eb0df13884ba164d10c7576ea29987fbc6a650673b4978c849",
+        "workload": "12x90",
+        "launch": "--workflow=durable --iterations=1 --trace=true",
+        "settings": "TZ=UTC;OMP_NUM_THREADS=1;OPENBLAS_NUM_THREADS=1;MKL_NUM_THREADS=1",
+        "cpu_model": "12th Gen Intel(R) Core(TM) i9-12900K",
+        "cpu_flags_sha256": "94724a35decd83919feb5322fed5779c231dfdd713f313a79aef1b4ca5998d2d",
+        "suite/run.R": "bb9079604b41d02da89083b558d622447cab56d60bd4832426fb378ddc0347c5",
+        "suite/memory.R": "4aee5d08c547f6678758c2e274193717cd15e50766ab2aaa63174484913357db",
+        "dense/native.R": "fb946366a879decfd19e9876f310fec7637761cc1184ec507912dbf1337be35f",
+        "dense/recipes.R": "d78d9d3e4507d58e220da7659ba608d3f7133f834f96fbceb8106f7156c6f246",
+        "suite/ledgr.R": "87b2de2d0aced25db8478bc0c1e5abbe38a29edfb3da4df7f9b70a2ed700a589",
+        "docker/Dockerfile": "88a28e71b1550cca0922a70600c6503bd2e024e96f20ee31a03ad32bed6c8de2",
+        "docker/install.R": "80a864c8d06f87d7066d6387cfae4421ae0696f7863c9a05854abece19c11291"
+      },
+      "files": {
+        "cold_native.rds": "7dccd30ecc9cff8971ed5dd920a5821259bfa727e9de2246a369eaadecf0b3b6",
+        "warm_native.rds": "4fc86383bc7e53cee79a6ad6ef33ac5cf74ccadc84722b36cf7f8a1e1e368f63",
+        "cold_books.csv": "93dcb1ff737fad62981bd4393b09ba5139885c775f976181db5c58cf1796a23a",
+        "warm_books.csv": "e8291bbd4108fbb3acebd6e2f5a78067ac92c988c00cc58db485712dcee466b9",
+        "environment.txt": "73838705bfaf48697cc29686bfe72b93745818a3970c441fd6c4a9f352cd8b85"
+      }
+    }
+  },
+  "environment": {
+    "image_key": "e238eb6f2a86d3ce41c469de0e77965553814d20e342573c3b05e02ff41b9c96",
+    "lock_sha256": "caec11729105ccc17728872dd3ffc1532effd9a3677730c12aedf793147eed1e",
+    "snapshot": ["https://p3m.dev/cran/__linux__/noble/2026-10-28", "https://p3m.dev/cran/__linux__/noble/2026-11-24"],
+    "r": "R version 4.6.1 (2026-06-24)",
+    "platform": "x86_64-pc-linux-gnu",
+    "os": "Ubuntu 24.04.5 LTS",
+    "base_image": "rocker/r-ver:4.6.1@sha256:780bc87219250a6dfffef6c812999731986fd94d8d5f7e572d1157c923d1b4bb",
+    "image": "sha256:7b7faef2d64050341e06cc3949f74f43ecc7619840d56055e8a1e2a1e4559f2f",
+    "image_is": "declared by the launcher"
+  },
+  "workload": {
+    "name": "12x90",
+    "runs_per_arm": 1,
+    "input": "inputs/12x90.csv",
+    "input_sha256": "733e76335622e5eb0df13884ba164d10c7576ea29987fbc6a650673b4978c849",
+    "input_source": "file in the checkout"
+  },
+  "settings": {
+    "TZ": "UTC",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "cpu": {
+    "model": "12th Gen Intel(R) Core(TM) i9-12900K",
+    "flags_sha256": "94724a35decd83919feb5322fed5779c231dfdd713f313a79aef1b4ca5998d2d",
+    "logical_cpus": 24,
+    "memory_kb": 32736772,
+    "kernel": "5.15.167.4-microsoft-standard-WSL2"
+  },
+  "command": "Rscript bench.R qualify --ledgr=f40f158eb1397686e823b330451f5f1274a4bfe8 --workload=12x90 --id=20261222-pmwr131-12x90-qualify-1 --cache=/cache --harness-commit=405732b73cddb5b44b7ac900a452e37a6c819583 --harness-dirty=false --image=sha256:7b7faef2d64050341e06cc3949f74f43ecc7619840d56055e8a1e2a1e4559f2f",
+  "result": {
+    "agreement": "same trades and balances",
+    "reason": "Scores, native fill order/quantities/prices/fees, full holdings and balances qualify",
+    "ratio_admissible": true,
+    "controls": {
+      "ledgr": "82744ad03e5e7ce203242fc045d3aa90eacc8ab066754312690638038bbc6e64",
+      "pmwr": "e7a5962f50fede167c07f0702c179d96ccfb4d8aed122bc41410dd4843070ce5"
+    },
+    "decision_controls": {
+      "ledgr": "91650d72dfe6d31b0f901c26f2f8fcf2884746e35a639baf90ef0fa286c8a79f",
+      "pmwr": "e143e080dfb665818e972f94609e15cf6a83d5671fe3fd20fae6406d208ad490"
+    }
+  }
+}

@@ -16,12 +16,17 @@ under ledgr's [peer benchmark design](https://github.com/blechturm/ledgr/blob/re
 
 The first slice compares ledgr with
 [PMwR](https://cran.r-project.org/package=PMwR) on four synthetic workloads,
-with cold and warm clocks side by side. It is recorded evidence for
-ledgr v0.3.0 and not a release gate. PMwR 1.3-0's transaction journal
-reports close prices although it executes at the open, so its rows agree
-with ledgr on decisions, quantities, holdings and balances but not on
-journal prices. They give no comparable ratio. See ledgr's
+with cold and warm clocks. It is recorded evidence for ledgr v0.3.0 and not
+a release gate. See ledgr's
 [macro plan revision 35](https://github.com/blechturm/ledgr/blob/release/v0.3.0/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35).
+
+The peer is PMwR 1.3-1. On all four workloads ledgr and PMwR 1.3-1 make the
+same executable decisions and the same trades at the same prices, and hold
+the same positions and balances within the plan's bounds
+(`records/20261222-pmwr131-*`). PMwR 1.3-0 reported close prices in its
+transaction journal although it executed at the open; its records here
+(`records/20261222-pmwr-*`) therefore agree on everything but journal prices.
+No timing of the pair is published yet.
 
 The other peers in the accepted design (quantstrat, backtrader, bt,
 zipline-reloaded, PyBroker), the remaining lanes and the report follow
