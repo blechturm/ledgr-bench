@@ -124,7 +124,7 @@ suite_validate_terminal <- function(prepared, native) {
   stopifnot(file.copy(db, clone))
   con <- ledgr_db_init(clone)
   on.exit({DBI::dbDisconnect(con, shutdown = TRUE); unlink(clone)}, add = TRUE)
-  rebuilt <- ledgr_state_reconstruct(native$identity$run_id, con)$positions
+  rebuilt <- ledgr_state_reconstruct(native$run_id, con)$positions
   last <- tail(native$holdings, length(prepared$ids))
   qty <- last$qty[match(rebuilt$instrument_id, last$instrument_id)]
   stopifnot(identical(as.numeric(qty), as.numeric(rebuilt$qty)))

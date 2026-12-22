@@ -59,16 +59,35 @@ for (arm in c("cold","warm")) {
   }
   finish <- proc.time()[["elapsed"]]
   phase("record")
-  # Outside the clocks: every run's lifecycle evidence, the checks and the books.
+  # Outside the clocks. First the clock and the last run's capture are written,
+  # so that a check stopping the process below cannot lose them. The launch
+  # token ties this file to the one process the launcher started.
+  timing[[arm]] <- list(arm=arm,launch=dense_arg("launch"),workflow=workflow,requested=iterations,completed=iterations,
+    clock_sec=if(arm=="cold") entered-as.numeric(dense_arg("launch"))+finish-entered_elapsed else finish-start,
+    startup_sec=if(arm=="cold") entered-as.numeric(dense_arg("launch")) else NULL,
+    import_sec=if(arm=="cold") imported-entered_elapsed else NULL,
+    input_sec=if(arm=="cold" && engine!="ledgr") input_end-imported else NULL,
+    preparation_sec=if(arm=="cold") prep_end-input_end else NULL,
+    iteration_sec=finish-start,pid=Sys.getpid(),outputs="fills;equity;cash;asset_holdings")
+  jsonlite::write_json(unname(timing),file.path(out,"timing.json"),auto_unbox=TRUE,digits=NA,pretty=TRUE)
+  result <- results[[iterations]]
+  result$arm <- arm
+  saveRDS(result,file.path(out,paste0(arm,"_native.rds")),compress=FALSE,version=3L)
+  rm(result)
+  # Then every run's lifecycle evidence, the checks and the books.
   fields <- c("fills","equity","holdings")
   economic <- lapply(results,function(x) x[fields])
   books <- data.frame(iteration=seq_len(iterations),run_id=labels,
     financial_identical=vapply(economic,identical,logical(1L),economic[[1L]]))
   if(engine=="ledgr") {
-    for(iteration in seq_len(iterations)) results[[iteration]]$identity <- suite_identity(prepared,results[[iteration]]$run_id)
-    books$run_id <- vapply(results,function(x) x$identity$run_id,"")
-    books$status <- vapply(results,function(x) x$identity$status,"")
-    books$pulse_count <- vapply(results,function(x) as.numeric(x$identity$pulse_count),0)
+    info <- do.call(rbind,lapply(results,function(x) suite_identity(prepared,x$run_id)))
+    books$run_id <- info$run_id
+    books$status <- info$status
+    books$pulse_count <- as.numeric(info$pulse_count)
+    books$snapshot_hash <- info$snapshot_hash
+    books$config_hash <- info$config_hash
+    books$ledgr_version <- info$ledgr_version
+    write.csv(books,file.path(out,paste0(arm,"_books.csv")),row.names=FALSE)
     stopifnot(all(books$pulse_count==vapply(results,function(x) nrow(x$equity),0L)))
     # A run that ledgr answered from an already completed run did no work.
     if(any(books$run_id %in% seen) || anyDuplicated(books$run_id)) stop("Completed-run reuse detected")
@@ -76,18 +95,7 @@ for (arm in c("cold","warm")) {
   }
   write.csv(books,file.path(out,paste0(arm,"_books.csv")),row.names=FALSE)
   stopifnot(nrow(books)==iterations,all(books$financial_identical))
-  result <- results[[iterations]]
   rm(results,economic)
-  timing[[arm]] <- list(arm=arm,workflow=workflow,requested=iterations,completed=nrow(books),
-    clock_sec=if(arm=="cold") entered-as.numeric(dense_arg("launch"))+finish-entered_elapsed else finish-start,
-    startup_sec=if(arm=="cold") entered-as.numeric(dense_arg("launch")) else NULL,
-    import_sec=if(arm=="cold") imported-entered_elapsed else NULL,
-    input_sec=if(arm=="cold" && engine!="ledgr") input_end-imported else NULL,
-    preparation_sec=if(arm=="cold") prep_end-input_end else NULL,
-    iteration_sec=finish-start,pid=Sys.getpid(),outputs=if(workflow=="durable") "fills;equity;cash;asset_holdings" else "equity;closed_trade_pnl")
-  jsonlite::write_json(unname(timing),file.path(out,"timing.json"),auto_unbox=TRUE,digits=NA,pretty=TRUE)
-  saveRDS(result,file.path(out,paste0(arm,"_native.rds")),compress=FALSE,version=3L)
-  rm(result)
 }
 phase("validation")
 # The engine that ran is the one installed in the library this run was given.

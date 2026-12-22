@@ -1,4 +1,4 @@
-# Qualify one ledgr/PMwR pair on one workload from their native captures.
+# Qualify ledgr against one peer on one workload from their native captures.
 # Checks each engine's lifecycle, then labels the pair. Never times.
 file <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L])
 here <- dirname(normalizePath(file, winslash = "/"))
@@ -8,7 +8,13 @@ out <- dense_arg("out")
 shape <- dense_arg("shape")
 stopifnot(dir.exists(out))
 bars <- read.csv(dense_arg("input"))
-directories <- c(ledgr = dense_arg("ledgr"), pmwr = dense_arg("pmwr"))
+# The input is the workload its name says: every instrument at every pulse, once.
+size <- as.integer(strsplit(sub("_N[0-9]+$", "", shape), "x", fixed = TRUE)[[1L]])
+stopifnot(length(size) == 2L, !anyNA(size), length(unique(bars$instrument_id)) == size[1L],
+  length(unique(bars$ts_utc)) == size[2L], nrow(bars) == prod(size),
+  !anyDuplicated(bars[c("instrument_id", "ts_utc")]))
+peer <- dense_arg("peer")
+directories <- stats::setNames(c(dense_arg("ledgr"), dense_arg("peer-outputs")), c("ledgr", peer))
 native <- list()
 controls <- list()
 for (engine in names(directories)) {
@@ -41,8 +47,8 @@ for (engine in names(directories)) {
   stopifnot(!identical(suite_decision_control(bad), suite_decision_control(cold)),
     identical(suite_control(bad, bars, engine), control))
 }
-comparison <- data.frame(shape = shape, reference = "ledgr", engine = "pmwr",
-  suite_compare(native$ledgr, native$pmwr, bars, "pmwr"))
+comparison <- data.frame(shape = shape, reference = "ledgr", engine = peer,
+  suite_compare(native$ledgr, native[[peer]], bars, peer))
 comparison$ratio_admissible <- comparison$agreement == "same trades and balances"
 controls <- do.call(rbind, controls)
 controls$final_cash <- sprintf("%.17g", controls$final_cash)

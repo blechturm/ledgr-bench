@@ -48,7 +48,7 @@ suite_verdict <- function(row) if (row$exact) "exact" else
 recorded <- dense_arg("recorded")
 replay <- dense_arg("replay")
 bars <- read.csv(dense_arg("input"))
-rows <- lapply(c("ledgr", "pmwr"), function(engine) {
+rows <- lapply(strsplit(dense_arg("engines", "ledgr,pmwr"), ",", fixed = TRUE)[[1L]], function(engine) {
   expected <- suite_read(file.path(recorded, engine), "cold", engine)
   actual <- suite_read(file.path(replay, engine), "cold", engine)
   row <- suite_same_engine(expected, actual, bars, engine)

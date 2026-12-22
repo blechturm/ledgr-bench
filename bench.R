@@ -196,8 +196,17 @@ if (command == "reproduce") {
   manifest <- jsonlite::fromJSON(file.path(recorded, "manifest.json"), simplifyVector = FALSE)
   stopifnot(identical(manifest$schema, 1L), identical(manifest$mode, "qualify"),
     identical(manifest$status, "complete"))
+  # A record is replayed in the image it was made in: the same package lock and,
+  # where the record names them, the same recipe files. The image itself can
+  # only be declared; the replay says whether it was.
   if (!identical(manifest$environment$lock_sha256, environment$lock_sha256))
     stop("this image is not the environment the record was made in")
+  for (file in intersect(c("docker/Dockerfile", "docker/install.R"), names(manifest$harness$files)))
+    if (!identical(sha256_text(file.path(home, file)), manifest$harness$files[[file]]))
+      stop("this image's recipe is not the record's: ", file)
+  declared_image <- arg("image", NA_character_)
+  # Exact names only: `$` would match a record's `peers` for `peer`.
+  peer <- if (is.null(manifest[["peer"]])) "pmwr" else manifest[["peer"]]
   commit <- manifest$harness$commit
   archive <- arg("harness-archive", file.path(cache, paste0("ledgr-bench-", commit, ".tar.gz")))
   if (!file.exists(archive)) utils::download.file(
@@ -226,12 +235,14 @@ if (command == "reproduce") {
     paste0("--ledgr=", manifest$ledgr$commit), paste0("--workload=", manifest$workload$name),
     "--id=replay", paste0("--records=", shQuote(out)), paste0("--cache=", shQuote(cache)),
     # A replay always computes again: an empty store, so nothing is reused.
-    paste0("--payloads=", shQuote(tempfile("payloads_"))),
+    paste0("--payloads=", shQuote(tempfile("payloads_"))), paste0("--peer=", peer),
+    if (!is.na(declared_image)) paste0("--image=", declared_image),
     paste0("--harness-commit=", commit), "--harness-dirty=false"))
   if (status != 0L) stop("the replayed run did not complete")
-  if (all(file.exists(file.path(recorded, c("ledgr", "pmwr"), "cold_native.rds")))) {
+  if (all(file.exists(file.path(recorded, c("ledgr", peer), "cold_native.rds")))) {
     status <- system2(rscript, c("--vanilla", shQuote(file.path(comparator, "suite", "replay.R")),
       paste0("--recorded=", shQuote(recorded)), paste0("--replay=", shQuote(file.path(out, "replay"))),
+      paste0("--engines=ledgr,", peer),
       paste0("--input=", shQuote(input)), paste0("--out=", shQuote(out))))
     if (status != 0L) stop("the replay comparison failed")
     rows <- utils::read.csv(file.path(out, "replay_comparison.csv"))
@@ -255,6 +266,11 @@ if (command == "reproduce") {
     (if (same_cpu) all(rows$verdict == "exact") else all(rows$verdict %in% c("exact", "within bounds")))
   write_json(list(schema = 1L, replays = manifest$id, created_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     harness_commit_verified = commit, ledgr_commit = manifest$ledgr$commit,
+    environment = list(package_lock = "equal to the record's, checked against the packages installed in this image",
+      image_recorded = manifest$environment$image, image_declared = declared_image,
+      image_is = if (is.na(declared_image)) "not declared for this replay" else
+        if (identical(declared_image, manifest$environment$image)) "declared, and the same as the record's" else
+          "declared, and not the record's"),
     same_cpu_as_record = same_cpu, required = if (same_cpu) "exact" else "exact or within bounds",
     engines = rows, label_recorded = manifest$result$agreement, label_replayed = label,
     cpu = machine[c("model", "flags_sha256", "logical_cpus", "memory_kb", "kernel")],
@@ -273,24 +289,56 @@ ledgr <- setup_ledgr(environment, cache)
 cat("ledgr", ledgr$version, "at", ledgr$commit, "\n")
 site <- .libPaths()[1L]
 machine <- cpu()
+now_utc <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+
+# The engines: ledgr and its peers. Every peer is compared with ledgr and with
+# nothing else. A peer is admitted by adding it here, to the image and to the
+# plan, and by a review.
+peers <- list(
+  pmwr = list(package = "PMwR", adapter = "suite/r_peers/pmwr.R"))
+lock <- utils::read.csv(file.path(home, "docker", "packages.lock.csv"), colClasses = "character")
+engine_adapter <- function(engine) if (engine == "ledgr") "suite/ledgr.R" else peers[[engine]]$adapter
+# A peer's version is its package version and the hash of the archive it was
+# installed from; ledgr's is its commit.
+engine_version <- function(engine) {
+  if (engine == "ledgr") return(ledgr$commit)
+  row <- lock[lock$package == peers[[engine]]$package, ]
+  stopifnot(nrow(row) == 1L)
+  paste(row$version, row$sha256)
+}
+peer_versions <- function(names) lapply(stats::setNames(names, names), function(peer)
+  unname(utils::installed.packages()[peers[[peer]]$package, "Version"]))
+
+# One engine process. The launch time is taken here, immediately before it
+# starts, and doubles as the token that ties the process's files to it.
+launch_options <- function(name, trace) c("--workflow=durable",
+  paste0("--iterations=", workloads[[name]]$iterations), paste0("--trace=", trace))
+worker_call <- function(engine, name, input, out, trace) c("--vanilla", shQuote(file.path(home, "suite", "run.R")),
+  paste0("--engine=", engine), paste0("--input=", shQuote(input)), paste0("--out=", shQuote(out)),
+  paste0("--library=", shQuote(if (engine == "ledgr") ledgr$library else site)), launch_options(name, trace),
+  paste0("--launch=", sprintf("%.6f", as.numeric(Sys.time()))))
+launch_token <- function(call) sub("^--launch=", "", call[length(call)])
+# The launcher is part of what decides a process's work and its cold clock.
+launcher <- local({
+  temp <- tempfile()
+  on.exit(unlink(temp))
+  writeLines(c(deparse(worker_call), deparse(launch_options)), temp)
+  sha256(temp)
+})
+
 # An engine's outputs are decided by what this lists and by nothing else. They
 # are computed once per identity, stored under its hash, and reused after that.
 payloads <- arg("payloads", file.path(cache, "payloads"))
 payload_files <- c("cold_native.rds", "warm_native.rds", "cold_books.csv", "warm_books.csv", "environment.txt")
 # The image this runs in cannot name itself; its launcher declares it.
 image <- arg("image", NA_character_)
-# The options that decide what one engine process does. The same vector goes
-# into the process's command line and into its identity.
-launch_options <- function(name, trace) c("--workflow=durable",
-  paste0("--iterations=", workloads[[name]]$iterations), paste0("--trace=", trace))
 payload_identity <- function(engine, name, input_sha, trace) {
-  files <- c("suite/run.R", "suite/memory.R", "dense/native.R", "dense/recipes.R",
-    if (engine == "ledgr") "suite/ledgr.R" else "suite/r_peers/pmwr.R", "docker/Dockerfile", "docker/install.R")
-  c(list(engine = engine,
-    version = if (engine == "ledgr") ledgr$commit else unname(utils::installed.packages()["PMwR", "Version"]),
+  files <- c("suite/run.R", "suite/memory.R", "dense/native.R", "dense/recipes.R", engine_adapter(engine),
+    "docker/Dockerfile", "docker/install.R")
+  c(list(engine = engine, version = engine_version(engine),
     image_declared = image, base_image = environment$base_image, lock_sha256 = environment$lock_sha256,
     input_sha256 = input_sha, workload = name, launch = paste(launch_options(name, trace), collapse = " "),
-    settings = paste0(names(settings), "=", settings, collapse = ";"),
+    launcher = launcher, settings = paste0(names(settings), "=", settings, collapse = ";"),
     cpu_model = machine$model, cpu_flags_sha256 = machine$flags_sha256),
     lapply(stats::setNames(files, files), function(file) sha256_text(file.path(home, file))))
 }
@@ -300,10 +348,13 @@ payload_key <- function(identity) {
   writeLines(paste0(names(identity), "=", unlist(identity)), temp)
   sha256(temp)
 }
-# A stored payload is used only if its files still hash as recorded.
-payload_intact <- function(stored) {
+# A stored payload is used only if it is the one asked for, lists every file it
+# must have, and each of them still hashes as recorded.
+payload_intact <- function(stored, key, required) {
   meta <- jsonlite::fromJSON(file.path(stored, "payload.json"), simplifyVector = FALSE)
-  for (file in names(meta$files)) if (!identical(sha256(file.path(stored, file)), meta$files[[file]]))
+  if (!identical(meta$key, key) || !all(required %in% names(meta$files)))
+    stop("the stored payload is not a complete record of what was asked for: ", stored)
+  for (file in required) if (!identical(sha256(file.path(stored, file)), meta$files[[file]]))
     stop("the stored payload is damaged: ", file.path(stored, file))
   meta
 }
@@ -317,12 +368,21 @@ payload_store <- function(stored, from, files, meta) {
   stopifnot(file.rename(partial, stored))
   meta
 }
-# One engine process. The launch time is taken here, immediately before it starts.
-worker_call <- function(engine, name, input, out, trace) c("--vanilla", shQuote(file.path(home, "suite", "run.R")),
-  paste0("--engine=", engine), paste0("--input=", shQuote(input)), paste0("--out=", shQuote(out)),
-  paste0("--library=", shQuote(if (engine == "ledgr") ledgr$library else site)), launch_options(name, trace),
-  paste0("--launch=", sprintf("%.6f", as.numeric(Sys.time()))))
-now_utc <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+# Whatever a process wrote is kept, whatever its outcome. Its captures are
+# large, so they are kept only when something went wrong with it.
+worker_files <- c("timing.json", "memory.csv", "phase.txt", "cold_books.csv", "warm_books.csv", "environment.txt")
+keep_evidence <- function(out, kept, captures = FALSE) {
+  dir.create(kept, recursive = TRUE, showWarnings = FALSE)
+  files <- intersect(c(worker_files, if (captures) c("cold_native.rds", "warm_native.rds")), list.files(out))
+  file.copy(file.path(out, files), kept)
+  invisible(files)
+}
+# Compare one peer's stored or fresh outputs with ledgr's and label the pair.
+label_pair <- function(name, peer, input, ledgr_dir, peer_dir, out) system2(rscript, c("--vanilla",
+  shQuote(file.path(home, "suite", "qualify.R")), paste0("--shape=", name), paste0("--input=", shQuote(input)),
+  paste0("--peer=", peer), paste0("--ledgr=", shQuote(ledgr_dir)), paste0("--peer-outputs=", shQuote(peer_dir)),
+  paste0("--out=", shQuote(out))), stdout = file.path(out, "qualify.stdout.txt"),
+  stderr = file.path(out, "qualify.stderr.txt"))
 
 if (command == "inputs") {
   # Made once per input by the unchanged October recipe; never regenerated.
@@ -338,7 +398,7 @@ if (command == "inputs") {
     transform = if (workload$lane == "scaling") "scaling" else "none",
     producer = ledgr[c("requested", "commit", "source", "public", "version")],
     environment = environment, cpu = cpu()[c("model", "flags_sha256")],
-    created_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+    created_utc = now_utc(),
     note = "A new file made by the October recipe. The October files and their byte hashes were not kept."),
     file.path(home, "inputs", paste0(workload$input, ".producer.json")))
   cat("wrote", target, "\n")
@@ -352,32 +412,31 @@ if (command == "measure") {
   # stores nothing, reuses nothing and keeps its record outside this repository.
   kind <- arg("run", "development")
   if (!kind %in% c("release", "development")) stop("--run is release or development")
-  engines <- strsplit(arg("engines", "pmwr,ledgr"), ",", fixed = TRUE)[[1L]]
-  if (!length(engines) || !all(engines %in% c("pmwr", "ledgr"))) stop("--engines takes pmwr, ledgr or both")
-  engines <- intersect(c("pmwr", "ledgr"), engines)
+  everyone <- c(names(peers), "ledgr")
+  engines <- strsplit(arg("engines", paste(everyone, collapse = ",")), ",", fixed = TRUE)[[1L]]
+  if (!length(engines) || !all(engines %in% everyone)) stop("--engines takes: ", paste(everyone, collapse = ", "))
+  engines <- intersect(everyone, engines)
+  timed_peers <- setdiff(engines, "ledgr")
   chosen <- chosen[order(match(chosen, names(workloads)))]
   # The plan's limits. Others are for testing this command and never a release.
   repetitions <- 5L
   attempt_limit <- as.numeric(arg("attempt-limit-sec", "1200"))
   budget <- as.numeric(arg("window-budget-sec", "10800"))
   spent_before <- as.numeric(arg("window-spent-sec", "0"))
+  if (anyNA(c(attempt_limit, budget, spent_before)) || !all(is.finite(c(attempt_limit, budget, spent_before))) ||
+    attempt_limit <= 0 || budget <= 0 || spent_before < 0 || spent_before > budget)
+    stop("the limits are positive numbers, and the time already spent lies between 0 and the budget")
   planned <- attempt_limit == 1200 && budget == 10800
   correction <- arg("correction")
+  release <- arg("release")
   declared <- list(container_engine = arg("container-engine", NA_character_),
     host_power_plan = arg("power-plan", NA_character_), host_storage = arg("storage", NA_character_))
-  id <- arg("id", paste0(format(Sys.time(), "%Y%m%d", tz = "UTC"), "-pmwr-measure"))
+  id <- arg("id", paste0(format(Sys.time(), "%Y%m%d", tz = "UTC"), "-measure"))
   records_root <- normalizePath(arg("records", file.path(home, "records")), winslash = "/", mustWork = FALSE)
   record <- file.path(records_root, id)
   if (file.exists(record)) stop("record exists and is never overwritten: ", record)
   if (kind == "development" && startsWith(paste0(records_root, "/"), paste0(home, "/")))
     stop("a development run keeps its record outside this repository: give --records=<folder>")
-  if (kind == "release") {
-    if (!planned) stop("a release run uses the plan's limits")
-    if ("12x90" %in% chosen) stop("12x90 is a qualification workload; the plan does not time it")
-    if (length(engines) != 2L) stop("a release run times both engines")
-    if (!ledgr$public) stop("a release run needs a public ledgr commit")
-    if (anyNA(c(image, unlist(declared)))) stop("a release run needs --image, --container-engine, --power-plan and --storage")
-  }
   # What a timing depends on beyond the engine's own identity.
   status_field <- function(key) sub("^[^:]*:\\s*", "",
     grep(paste0("^", key, ":"), readLines("/proc/self/status"), value = TRUE)[1L])
@@ -396,119 +455,191 @@ if (command == "measure") {
   host <- c(list(logical_cpus = machine$logical_cpus, cpus_allowed = status_field("Cpus_allowed_list"),
     memory_kb = machine$memory_kb, kernel = machine$kernel,
     cpu_limit = limit_of(c("/sys/fs/cgroup/cpu.max", "/sys/fs/cgroup/cpu/cpu.cfs_quota_us")),
+    cpu_period = limit_of(c("/sys/fs/cgroup/cpu.max", "/sys/fs/cgroup/cpu/cpu.cfs_period_us")),
     memory_limit = limit_of(c("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes")),
     work_filesystem = mount_of(tempdir())), declared)
+  if (kind == "release") {
+    if (!planned || spent_before != 0) stop("a release run uses the plan's limits in one window")
+    if ("12x90" %in% chosen) stop("12x90 is a qualification workload; the plan does not time it")
+    if (!setequal(engines, everyone)) stop("a release run times every engine")
+    if (!ledgr$public) stop("a release run needs a public ledgr commit")
+    if (is.null(release)) stop("a release run names the ledgr release it is for: --release=<tag>")
+    if (anyNA(c(image, unlist(declared)))) stop("a release run needs --image, --container-engine, --power-plan and --storage")
+    if (any(unlist(host[c("cpu_limit", "cpu_period", "memory_limit")]) == "no limit file"))
+      stop("a release run needs readable CPU and memory limits; this host shows none")
+    # One release run per release. Another needs a stated correction.
+    for (other in list.files(records_root, pattern = "^manifest[.]json$", recursive = TRUE, full.names = TRUE)) {
+      seen <- tryCatch(jsonlite::fromJSON(other, simplifyVector = FALSE), error = function(e) list())
+      if (identical(seen[["run"]], "release") && identical(seen[["release"]], release) && is.null(correction))
+        stop("release ", release, " already has the record ", seen[["id"]], "; another run needs --correction=<reason>")
+    }
+  }
   # Stored timings were admitted by these checks; if the checks change, the
   # timings are not reused.
   contract <- c("suite/collect.R", "suite/records.R")
   contract <- lapply(stats::setNames(contract, contract), function(file) sha256_text(file.path(home, file)))
   timing_identity <- function(engine, name, input_sha) c(payload_identity(engine, name, input_sha, "false"),
     host, list(repetitions = repetitions), contract)
+  timing_files <- c("timings.csv", "memory.csv", "lifecycle.csv")
   clock <- function() proc.time()[["elapsed"]]
   attempts <- cells <- timings <- memory <- lifecycle <- plan <- list()
-  checkpoint <- function() write_json(unname(attempts), file.path(record, "attempts.json"))
-  dir.create(record, recursive = TRUE)
   failure <- NULL
   opened <- clock()
+  checkpoint <- function() write_json(unname(attempts), file.path(record, "attempts.json"))
+  # Written when the run starts and again whenever it ends, so a run that is
+  # stopped from outside still leaves a readable record.
+  write_manifest <- function(status) write_json(list(schema = 1L, id = id, created_utc = now_utc(), mode = "measure",
+    run = kind, release = release, status = status, failure = failure, correction = correction, reference = FALSE,
+    not_reference_because = c(
+      if (kind != "release") "a development run, not a release run",
+      if (!planned) "run with limits other than the plan's",
+      "the harness was read from a mounted folder; its commit is declared, not verified",
+      "the image is not published; its identifier is declared by the launcher",
+      "the container engine, host power plan and host storage are declared by the launcher",
+      if (!ledgr$public) "the ledgr commit is not in the public repository"),
+    harness = harness(),
+    plan = list(path = "suite/plan_pmwr_slice.md", sha256 = sha256_text(file.path(home, "suite", "plan_pmwr_slice.md"))),
+    ledgr = ledgr[c("requested", "commit", "source", "public", "version", "archive_sha256_observed")],
+    peers = peer_versions(names(peers)),
+    environment = c(environment, list(image = image, image_is = "declared by the launcher")),
+    host = host, settings = as.list(settings), engines = engines,
+    cpu = machine[c("model", "flags_sha256", "logical_cpus", "memory_kb", "kernel")],
+    limits = list(repetitions = repetitions, attempt_limit_sec = attempt_limit, window_budget_sec = budget,
+      window_spent_before_sec = spent_before, window_used_sec = round(clock() - opened)),
+    order = "workloads in the plan's order; within each, every peer's block of processes, then ledgr's",
+    workloads = lapply(names(plan), function(name) list(name = name,
+      runs_per_arm = workloads[[name]]$iterations, input = paste0("inputs/", workloads[[name]]$input, ".csv"),
+      input_sha256 = plan[[name]]$input$sha256, input_source = plan[[name]]$input$source,
+      pairs = plan[[name]]$pairs, ledgr_qualification = plan[[name]]$ledgr[c("key", "computed_for", "computed_utc")])),
+    timings = cells,
+    command = paste("Rscript bench.R", paste(commandArgs(TRUE), collapse = " "))), file.path(record, "manifest.json"))
+  dir.create(record, recursive = TRUE)
+  write_manifest("started")
+  stopped_by <- function(e) failure <<- if (inherits(e, "interrupt")) "interrupted" else conditionMessage(e)
   tryCatch({
-    # Before anything is timed: every input, every stored qualification and
-    # the memory reading on this host. A problem here costs no timing.
+    # Before anything is timed: every input, every stored qualification, every
+    # stored timing that would be reused, and the memory reading on this host.
+    # A problem here costs no timing.
+    qualified <- function(engine, name, input) {
+      key <- payload_key(payload_identity(engine, name, input$sha256, "true"))
+      stored <- file.path(payloads, paste0(engine, "-", key))
+      if (!file.exists(file.path(stored, "payload.json"))) stop("no stored qualification of ", engine, " on ", name,
+        " for this version, image, input and engine files: run qualify first")
+      meta <- payload_intact(stored, key, payload_files)
+      list(key = key, folder = stored, computed_for = meta$computed_for, computed_utc = meta$created_utc)
+    }
     for (name in chosen) {
       input <- input_file(workloads[[name]]$input, environment, cache)
       folder <- file.path(record, name)
       dir.create(folder)
-      qualified <- list()
-      for (engine in c("ledgr", "pmwr")) {
-        key <- payload_key(payload_identity(engine, name, input$sha256, "true"))
-        stored <- file.path(payloads, paste0(engine, "-", key))
-        if (!file.exists(file.path(stored, "payload.json"))) stop("no stored qualification of ", engine, " on ", name,
-          " for this version, image, input and engine files: run qualify first")
-        meta <- payload_intact(stored)
-        qualified[[engine]] <- list(key = key, folder = stored, computed_for = meta$computed_for, computed_utc = meta$created_utc)
+      reference <- qualified("ledgr", name, input)
+      pairs <- controls <- list()
+      for (peer in names(peers)) {
+        theirs <- qualified(peer, name, input)
+        out <- file.path(folder, paste0("qualification-", peer))
+        dir.create(out)
+        if (label_pair(name, peer, input$path, reference$folder, theirs$folder, out) != 0L)
+          stop("the stored qualification of ", peer, " on ", name, " does not pass its checks")
+        hashes <- utils::read.csv(file.path(out, "controls.csv"))
+        controls[["ledgr"]] <- hashes$control[hashes$engine == "ledgr"]
+        controls[[peer]] <- hashes$control[hashes$engine == peer]
+        pairs[[peer]] <- c(as.list(utils::read.csv(file.path(out, "comparison.csv"))[c("agreement", "reason", "ratio_admissible")]),
+          list(control = controls[[peer]], decision_control = hashes$decisions_control[hashes$engine == peer],
+            ledgr_control = controls[["ledgr"]], ledgr_decision_control = hashes$decisions_control[hashes$engine == "ledgr"],
+            qualification = theirs[c("key", "computed_for", "computed_utc")]))
       }
-      status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "qualify.R")),
-        paste0("--shape=", name), paste0("--input=", shQuote(input$path)),
-        paste0("--ledgr=", shQuote(qualified$ledgr$folder)), paste0("--pmwr=", shQuote(qualified$pmwr$folder)),
-        paste0("--out=", shQuote(folder))), stdout = file.path(folder, "qualify.stdout.txt"),
-        stderr = file.path(folder, "qualify.stderr.txt"))
-      if (status != 0L) stop("the stored qualification of ", name, " does not pass its checks")
-      controls <- utils::read.csv(file.path(folder, "controls.csv"))
-      plan[[name]] <- list(input = input, folder = folder,
-        controls = stats::setNames(controls$control, controls$engine),
-        decision_controls = stats::setNames(controls$decisions_control, controls$engine),
-        label = utils::read.csv(file.path(folder, "comparison.csv"))[c("shape", "agreement", "reason", "ratio_admissible")],
-        qualified = lapply(qualified, function(q) q[c("key", "computed_for", "computed_utc")]))
+      blocks <- list()
+      for (engine in engines) {
+        identity <- timing_identity(engine, name, input$sha256)
+        key <- payload_key(identity)
+        stored <- file.path(payloads, paste0("timing-", engine, "-", key))
+        block <- list(identity = identity, key = key, stored = stored, reuse = NULL)
+        if (kind == "release" && file.exists(file.path(stored, "payload.json"))) {
+          meta <- payload_intact(stored, key, timing_files)
+          clocks <- utils::read.csv(file.path(stored, "timings.csv"))
+          life <- utils::read.csv(file.path(stored, "lifecycle.csv"))
+          phases <- utils::read.csv(file.path(stored, "memory.csv"))
+          every <- sort(paste(rep(seq_len(repetitions), each = 2L), c("cold", "warm")))
+          if (!identical(meta$control, controls[[engine]]) || !identical(sort(paste(clocks$repetition, clocks$arm)), every) ||
+            !identical(sort(paste(life$repetition, life$arm)), every) || !all(life$control == meta$control) ||
+            !all(clocks$workload == name) || !all(clocks$engine == engine) ||
+            !all(clocks$runs == workloads[[name]]$iterations) || !setequal(phases$repetition, seq_len(repetitions)))
+            stop("the stored timings of ", engine, " on ", name, " do not fit the current qualification and plan")
+          block$reuse <- list(meta = meta, clocks = clocks, phases = phases, life = life)
+        }
+        blocks[[engine]] <- block
+      }
+      plan[[name]] <- list(input = input, folder = folder, ledgr = reference, pairs = pairs, controls = controls, blocks = blocks)
     }
     status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "memory_check.R")),
       paste0("--out=", shQuote(record))), stdout = file.path(record, "memory_check.stdout.txt"),
       stderr = file.path(record, "memory_check.stderr.txt"))
     if (status != 0L) stop("the memory reading does not pass its checks on this host")
+    write_manifest("timing")
     opened <- clock()
     remaining <- function() budget - spent_before - (clock() - opened)
     for (name in chosen) for (engine in engines) {
       p <- plan[[name]]
-      identity <- timing_identity(engine, name, p$input$sha256)
-      key <- payload_key(identity)
-      stored <- file.path(payloads, paste0("timing-", engine, "-", key))
-      ledger <- paste0(stored, ".attempted.json")
-      cell <- list(workload = name, engine = engine, key = key, identity = identity)
+      b <- p$blocks[[engine]]
+      ledger <- paste0(b$stored, ".attempted.json")
+      cell <- list(workload = name, engine = engine, key = b$key, identity = b$identity)
       clocks <- phases <- life <- NULL
       block <- "complete"
-      if (kind == "release" && file.exists(file.path(stored, "payload.json"))) {
-        meta <- payload_intact(stored)
-        clocks <- utils::read.csv(file.path(stored, "timings.csv"))
-        phases <- utils::read.csv(file.path(stored, "memory.csv"))
-        life <- utils::read.csv(file.path(stored, "lifecycle.csv"))
-        if (!identical(meta$control, p$controls[[engine]]) || nrow(clocks) != 2L * repetitions ||
-          !setequal(clocks$repetition, seq_len(repetitions)) || !all(life$control == meta$control))
-          stop("the stored timings of ", engine, " on ", name, " do not fit the current qualification")
-        cell <- c(cell, list(source = "reused", timed_for = meta$computed_for, timed_utc = meta$created_utc, files = meta$files))
+      if (!is.null(b$reuse)) {
+        clocks <- b$reuse$clocks
+        phases <- b$reuse$phases
+        life <- b$reuse$life
+        cell <- c(cell, list(source = "reused", timed_for = b$reuse$meta$computed_for,
+          timed_utc = b$reuse$meta$created_utc, files = b$reuse$meta$files))
       } else if (kind == "release" && file.exists(ledger) && is.null(correction)) {
         earlier <- jsonlite::fromJSON(ledger, simplifyVector = FALSE)
         cell$source <- paste0("refused: already attempted for record ", earlier$record, " (", earlier$status,
           "); timing it again needs --correction=<reason>")
       } else {
-        # Written before the first process starts, so a stopped block is known later.
-        if (kind == "release") write_json(list(record = id, status = "started", utc = now_utc(), correction = correction), ledger)
         root <- tempfile(paste0("measure_", name, "_", engine, "_"))
         dir.create(root)
         stopped <- NULL
         done <- integer()
+        tokens <- character()
+        started <- FALSE
         for (repetition in seq_len(repetitions)) {
           a <- list(id = sprintf("%s_%s_%02d", name, engine, repetition), engine = engine, workload = name,
             repetition = repetition, mode = "measure")
-          if (is.null(stopped) && remaining() <= 0) stopped <- "the window budget ran out"
+          if (is.null(stopped) && remaining() < 1) stopped <- "the window budget ran out"
           if (!is.null(stopped)) {
             attempts[[a$id]] <- c(a, list(status = paste("unrun:", stopped)))
             checkpoint()
             next
           }
+          # A block counts as attempted from its first launch, not before.
+          if (kind == "release" && !started) write_json(list(record = id, status = "started", utc = now_utc(),
+            correction = correction), ledger)
+          started <- TRUE
           out <- file.path(root, sprintf("rep_%02d", repetition))
-          a$started_utc <- now_utc()
-          a$loadavg_before <- readLines("/proc/loadavg")
-          attempts[[a$id]] <- c(a, list(status = "started"))
-          checkpoint()
           # An attempt gets its limit or what is left of the window, whichever is less.
           allowed <- min(attempt_limit, remaining())
+          a$started_utc <- now_utc()
+          a$loadavg_before <- readLines("/proc/loadavg")
           call <- worker_call(engine, name, p$input$path, out, "false")
+          a$launch <- launch_token(call)
+          a$command <- paste("Rscript", paste(call, collapse = " "))
+          attempts[[a$id]] <- c(a, list(status = "started"))
+          checkpoint()
           began <- clock()
           status <- suppressWarnings(system2(rscript, call, stdout = file.path(p$folder, paste0(a$id, ".stdout.txt")),
-            stderr = file.path(p$folder, paste0(a$id, ".stderr.txt")), timeout = ceiling(allowed)))
+            stderr = file.path(p$folder, paste0(a$id, ".stderr.txt")), timeout = max(1, floor(allowed))))
           a$wall_sec <- round(clock() - began, 3)
           a$loadavg_after <- readLines("/proc/loadavg")
           a$exit_code <- status
           a$last_phase <- if (file.exists(file.path(out, "phase.txt"))) readLines(file.path(out, "phase.txt")) else "not started"
           a$status <- if (status == 0L && identical(a$last_phase, "complete")) "complete" else
             if (status == 124L) paste("censored at the", if (allowed < attempt_limit) "window budget" else "attempt limit") else "failed"
-          # Whatever the outcome, the process's own clocks, phases, memory and books are kept.
-          kept <- file.path(p$folder, a$id)
-          dir.create(kept)
-          raw <- intersect(c("timing.json", "memory.csv", "phase.txt", "cold_books.csv", "warm_books.csv", "environment.txt"),
-            list.files(out))
-          stopifnot(file.copy(file.path(out, raw), kept))
+          a$kept <- keep_evidence(out, file.path(p$folder, a$id), captures = a$status != "complete")
           # No retry: a censored or failed attempt ends this engine's block.
-          if (a$status == "complete") done <- c(done, repetition) else
-            stopped <- paste("an earlier attempt was", sub(" at.*$", "", a$status))
+          if (a$status == "complete") {
+            done <- c(done, repetition)
+            tokens <- c(tokens, a$launch)
+          } else stopped <- paste("an earlier attempt was", sub(" at.*$", "", a$status))
           attempts[[a$id]] <- a
           checkpoint()
         }
@@ -517,22 +648,29 @@ if (command == "measure") {
           status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "collect.R")),
             paste0("--root=", shQuote(root)), paste0("--engine=", engine), paste0("--workload=", name),
             paste0("--control=", p$controls[[engine]]), paste0("--runs=", workloads[[name]]$iterations),
-            paste0("--completed=", paste(done, collapse = ",")), paste0("--input=", shQuote(p$input$path))),
+            paste0("--completed=", paste(done, collapse = ",")), paste0("--launches=", paste(tokens, collapse = ",")),
+            paste0("--input=", shQuote(p$input$path))),
             stdout = file.path(p$folder, paste0(engine, ".collect.stdout.txt")),
             stderr = file.path(p$folder, paste0(engine, ".collect.stderr.txt")))
           if (status == 0L) {
             clocks <- utils::read.csv(file.path(root, "timings.csv"))
             phases <- utils::read.csv(file.path(root, "memory.csv"))
             life <- utils::read.csv(file.path(root, "lifecycle.csv"))
-          } else block <- paste0("invalid: a completed process did not pass collection; see ", name, "/",
-            engine, ".collect.stderr.txt")
+          } else {
+            block <- paste0("invalid: a completed process did not pass collection; see ", name, "/",
+              engine, ".collect.stderr.txt")
+            # What failed the check is kept with the attempt it belongs to.
+            for (repetition in done) keep_evidence(file.path(root, sprintf("rep_%02d", repetition)),
+              file.path(p$folder, sprintf("%s_%s_%02d", name, engine, repetition)), captures = TRUE)
+          }
         }
         cell <- c(cell, list(source = if (block == "complete") "timed in this window" else block,
           timed_for = id, timed_utc = now_utc()))
-        if (block == "complete" && kind == "release") cell$files <- payload_store(stored, root,
-          c("timings.csv", "memory.csv", "lifecycle.csv"), list(schema = 1L, key = key, identity = identity,
-            computed_for = id, created_utc = cell$timed_utc, control = p$controls[[engine]]))$files
-        if (kind == "release") write_json(list(record = id, status = block, utc = now_utc(), correction = correction), ledger)
+        if (block == "complete" && kind == "release") cell$files <- payload_store(b$stored, root, timing_files,
+          list(schema = 1L, key = b$key, identity = b$identity, computed_for = id, created_utc = cell$timed_utc,
+            control = p$controls[[engine]]))$files
+        if (kind == "release" && started) write_json(list(record = id, status = block, utc = now_utc(),
+          correction = correction), ledger)
         unlink(root, recursive = TRUE)
       }
       if (!is.null(clocks)) {
@@ -545,78 +683,57 @@ if (command == "measure") {
       cells[[length(cells) + 1L]] <- cell
       cat(name, engine, cell$source, "\n")
     }
-  }, error = function(e) failure <<- conditionMessage(e))
+    # The tables and the summary.
+    if (length(timings)) {
+      timings <- do.call(rbind, timings)
+      memory <- do.call(rbind, memory)
+      utils::write.csv(timings, file.path(record, "timings.csv"), row.names = FALSE)
+      utils::write.csv(memory, file.path(record, "memory.csv"), row.names = FALSE)
+      utils::write.csv(do.call(rbind, lifecycle), file.path(record, "lifecycle.csv"), row.names = FALSE)
+      whole <- timings[timings$block == "complete", ]
+      if (nrow(whole)) {
+        spread <- function(x) c(median = stats::median(x), min = min(x), max = max(x), runs = length(x))
+        summary <- do.call(data.frame, stats::aggregate(clock_sec ~ arm + engine + workload, whole, spread))
+        names(summary) <- sub("^clock_sec[.]", "clock_sec_", names(summary))
+        # A peer's row says how it agrees with ledgr. A ratio is shown only for
+        # a pair with the same trades and balances.
+        pair <- function(row, what) {
+          found <- plan[[summary$workload[row]]]$pairs[[summary$engine[row]]]
+          if (is.null(found)) NA else found[[what]]
+        }
+        summary$agreement_with_ledgr <- vapply(seq_len(nrow(summary)), function(row) as.character(pair(row, "agreement")), "")
+        admitted <- vapply(seq_len(nrow(summary)), function(row) isTRUE(as.logical(pair(row, "ratio_admissible"))), logical(1L))
+        ours <- summary$clock_sec_median[match(paste(summary$workload, summary$arm, "ledgr"),
+          paste(summary$workload, summary$arm, summary$engine))]
+        summary$ledgr_over_peer <- ifelse(admitted, ours / summary$clock_sec_median, NA_real_)
+        utils::write.csv(summary, file.path(record, "summary.csv"), row.names = FALSE)
+        # The plan's four memory figures; every phase of every run stays in memory.csv.
+        named <- memory[memory$block == "complete" & memory$phase %in% c("preparation", "cold", "retained", "warm"), ]
+        utils::write.csv(stats::aggregate(cbind(rss_kb, peak_kb) ~ phase + engine + workload, named, stats::median),
+          file.path(record, "memory_summary.csv"), row.names = FALSE)
+      }
+    }
+    packages <- utils::installed.packages(lib.loc = c(ledgr$library, .libPaths()))[, c("Package", "Version", "LibPath")]
+    utils::write.csv(packages, file.path(record, "packages.csv"), row.names = FALSE)
+    writeLines(machine$flags, file.path(record, "cpu_flags.txt"))
+  }, error = stopped_by, interrupt = stopped_by)
   # From here on the record is written whatever happened above.
   checkpoint()
   complete <- is.null(failure) && length(cells) == length(chosen) * length(engines) &&
     all(vapply(cells, function(cell) cell$source %in% c("reused", "timed in this window"), logical(1L)))
-  labels <- do.call(rbind, lapply(plan, function(p) p$label))
-  if (length(timings)) {
-    timings <- do.call(rbind, timings)
-    memory <- do.call(rbind, memory)
-    utils::write.csv(timings, file.path(record, "timings.csv"), row.names = FALSE)
-    utils::write.csv(memory, file.path(record, "memory.csv"), row.names = FALSE)
-    utils::write.csv(do.call(rbind, lifecycle), file.path(record, "lifecycle.csv"), row.names = FALSE)
-    whole <- timings[timings$block == "complete", ]
-    if (nrow(whole)) {
-      spread <- function(x) c(median = stats::median(x), min = min(x), max = max(x), runs = length(x))
-      summary <- do.call(data.frame, stats::aggregate(clock_sec ~ arm + engine + workload, whole, spread))
-      names(summary) <- sub("^clock_sec[.]", "clock_sec_", names(summary))
-      at <- match(summary$workload, labels$shape)
-      summary$agreement <- labels$agreement[at]
-      # A ratio is shown only for a pair with the same trades and balances.
-      peer <- summary$clock_sec_median[match(paste(summary$workload, summary$arm, "pmwr"),
-        paste(summary$workload, summary$arm, summary$engine))]
-      summary$ledgr_over_pmwr <- ifelse(labels$ratio_admissible[at] & summary$engine == "ledgr",
-        summary$clock_sec_median / peer, NA_real_)
-      utils::write.csv(summary, file.path(record, "summary.csv"), row.names = FALSE)
-      # The plan's four memory figures; every phase of every run stays in memory.csv.
-      named <- memory[memory$block == "complete" & memory$phase %in% c("preparation", "cold", "retained", "warm"), ]
-      utils::write.csv(stats::aggregate(cbind(rss_kb, peak_kb) ~ phase + engine + workload, named, stats::median),
-        file.path(record, "memory_summary.csv"), row.names = FALSE)
-    }
-  }
-  packages <- utils::installed.packages(lib.loc = c(ledgr$library, .libPaths()))[, c("Package", "Version", "LibPath")]
-  utils::write.csv(packages, file.path(record, "packages.csv"), row.names = FALSE)
-  writeLines(machine$flags, file.path(record, "cpu_flags.txt"))
-  write_json(list(schema = 1L, id = id, created_utc = now_utc(), mode = "measure", run = kind,
-    status = if (!is.null(failure)) "failed" else if (complete) "complete" else "incomplete",
-    failure = failure, correction = correction, reference = FALSE,
-    not_reference_because = c(
-      if (kind != "release") "a development run, not a release run",
-      if (!planned) "run with limits other than the plan's",
-      "the harness was read from a mounted folder; its commit is declared, not verified",
-      "the image is not published; its identifier is declared by the launcher",
-      "the container engine, host power plan and host storage are declared by the launcher",
-      if (!ledgr$public) "the ledgr commit is not in the public repository"),
-    harness = harness(),
-    plan = list(path = "suite/plan_pmwr_slice.md", sha256 = sha256_text(file.path(home, "suite", "plan_pmwr_slice.md"))),
-    ledgr = ledgr[c("requested", "commit", "source", "public", "version", "archive_sha256_observed")],
-    peers = list(PMwR = unname(utils::installed.packages()["PMwR", "Version"])),
-    environment = c(environment, list(image = image, image_is = "declared by the launcher")),
-    host = host, settings = as.list(settings), engines = engines,
-    cpu = machine[c("model", "flags_sha256", "logical_cpus", "memory_kb", "kernel")],
-    limits = list(repetitions = repetitions, attempt_limit_sec = attempt_limit, window_budget_sec = budget,
-      window_spent_before_sec = spent_before, window_used_sec = round(clock() - opened)),
-    order = "workloads in the plan's order; within each, PMwR's block of processes, then ledgr's",
-    workloads = lapply(names(plan), function(name) c(list(name = name,
-      runs_per_arm = workloads[[name]]$iterations, input = paste0("inputs/", workloads[[name]]$input, ".csv"),
-      input_sha256 = plan[[name]]$input$sha256, input_source = plan[[name]]$input$source),
-      as.list(plan[[name]]$label[c("agreement", "reason", "ratio_admissible")]),
-      list(controls = as.list(plan[[name]]$controls), decision_controls = as.list(plan[[name]]$decision_controls),
-        qualification = plan[[name]]$qualified))),
-    timings = cells,
-    command = paste("Rscript bench.R", paste(commandArgs(TRUE), collapse = " "))), file.path(record, "manifest.json"))
+  write_manifest(if (!is.null(failure)) "failed" else if (complete) "complete" else "incomplete")
   cat("record:", record, "\n")
   if (!is.null(failure)) cat("stopped:", failure, "\n")
   quit(status = if (complete) 0L else 1L)
 }
 
-# qualify: run each engine's native workflow with tracing, check its
-# lifecycle, label the pair. Nothing here is a timing.
+# qualify: run one peer's and ledgr's native workflows with tracing, check each
+# engine's lifecycle, label the pair. Nothing here is a timing.
+peer <- arg("peer", names(peers)[1L])
+if (!peer %in% names(peers)) stop("--peer takes: ", paste(names(peers), collapse = ", "))
 input <- input_file(workload$input, environment, cache)
 input_sha <- input$sha256
-id <- arg("id", paste0(format(Sys.time(), "%Y%m%d", tz = "UTC"), "-pmwr-", workload_name, "-qualify"))
+id <- arg("id", paste0(format(Sys.time(), "%Y%m%d", tz = "UTC"), "-", peer, "-", workload_name, "-qualify"))
 record <- file.path(arg("records", file.path(home, "records")), id)
 if (file.exists(record)) stop("record exists and is never overwritten: ", record)
 dir.create(record, recursive = TRUE)
@@ -624,13 +741,13 @@ work <- tempfile("qualify_")
 dir.create(work)
 attempts <- list()
 payload <- list()
-for (engine in c("pmwr", "ledgr")) {
+for (engine in c(peer, "ledgr")) {
   out <- file.path(work, engine)
   identity <- payload_identity(engine, workload_name, input_sha, "true")
   key <- payload_key(identity)
   stored <- file.path(payloads, paste0(engine, "-", key))
   if (file.exists(file.path(stored, "payload.json"))) {
-    meta <- payload_intact(stored)
+    meta <- payload_intact(stored, key, payload_files)
     dir.create(out)
     stopifnot(file.copy(file.path(stored, payload_files), out))
     dir.create(file.path(record, engine))
@@ -640,39 +757,35 @@ for (engine in c("pmwr", "ledgr")) {
       computed_for = meta$computed_for, computed_utc = meta$created_utc)
     payload[[engine]] <- list(key = key, source = "reused", computed_for = meta$computed_for,
       computed_utc = meta$created_utc, identity = identity, files = meta$files)
-    next
+  } else {
+    call <- worker_call(engine, workload_name, input$path, out, "true")
+    started <- proc.time()[["elapsed"]]
+    # Untimed, so the plan's timing limits do not apply: two hours, then failed.
+    status <- system2(rscript, call, stdout = file.path(record, paste0(engine, ".stdout.txt")),
+      stderr = file.path(record, paste0(engine, ".stderr.txt")), timeout = 7200)
+    phase <- if (file.exists(file.path(out, "phase.txt"))) readLines(file.path(out, "phase.txt")) else "not started"
+    attempts[[engine]] <- list(id = paste0(workload_name, "_", engine, "_qualify"), engine = engine,
+      workload = workload_name, mode = "qualify", exit_code = status, last_phase = phase,
+      status = if (status == 0L && identical(phase, "complete")) "complete" else "failed",
+      wall_sec_untimed = round(proc.time()[["elapsed"]] - started), command = paste("Rscript", paste(call, collapse = " ")))
+    if (attempts[[engine]]$status == "complete") {
+      dir.create(file.path(record, engine))
+      stopifnot(file.copy(file.path(out, payload_files), file.path(record, engine)))
+      created <- now_utc()
+      hashes <- payload_store(stored, out, payload_files, list(schema = 1L, key = key, identity = identity,
+        computed_for = id, created_utc = created, wall_sec_untimed = attempts[[engine]]$wall_sec_untimed))$files
+      attempts[[engine]]$payload <- key
+      payload[[engine]] <- list(key = key, source = "computed for this record", computed_for = id,
+        computed_utc = created, identity = identity, files = hashes)
+    } else attempts[[engine]]$kept <- keep_evidence(out, file.path(record, engine), captures = TRUE)
   }
-  call <- worker_call(engine, workload_name, input$path, out, "true")
-  started <- proc.time()[["elapsed"]]
-  # Untimed, so the plan's timing limits do not apply: two hours, then failed.
-  status <- system2(rscript, call, stdout = file.path(record, paste0(engine, ".stdout.txt")),
-    stderr = file.path(record, paste0(engine, ".stderr.txt")), timeout = 7200)
-  phase <- if (file.exists(file.path(out, "phase.txt"))) readLines(file.path(out, "phase.txt")) else "not started"
-  attempts[[engine]] <- list(id = paste0(workload_name, "_", engine, "_qualify"), engine = engine,
-    workload = workload_name, mode = "qualify", exit_code = status, last_phase = phase,
-    status = if (status == 0L && identical(phase, "complete")) "complete" else "failed",
-    wall_sec_untimed = round(proc.time()[["elapsed"]] - started), command = paste("Rscript", paste(call, collapse = " ")))
-  if (attempts[[engine]]$status == "complete") {
-    dir.create(file.path(record, engine))
-    stopifnot(file.copy(file.path(out, payload_files), file.path(record, engine)))
-    created <- now_utc()
-    hashes <- payload_store(stored, out, payload_files, list(schema = 1L, key = key, identity = identity,
-      computed_for = id, created_utc = created, wall_sec_untimed = attempts[[engine]]$wall_sec_untimed))$files
-    attempts[[engine]]$payload <- key
-    payload[[engine]] <- list(key = key, source = "computed for this record", computed_for = id,
-      computed_utc = created, identity = identity, files = hashes)
-  }
+  # Written after every engine, so the first is on record if the second stops the run.
+  write_json(unname(attempts), file.path(record, "attempts.json"))
 }
-write_json(unname(attempts), file.path(record, "attempts.json"))
 complete <- all(vapply(attempts, function(a) a$status %in% c("complete", "reused"), logical(1L)))
 result <- list(agreement = NA_character_, reason = "an engine did not complete", ratio_admissible = FALSE)
 if (complete) {
-  status <- system2(rscript, c("--vanilla", shQuote(file.path(home, "suite", "qualify.R")),
-    paste0("--shape=", workload_name), paste0("--input=", shQuote(input$path)),
-    paste0("--ledgr=", shQuote(file.path(work, "ledgr"))), paste0("--pmwr=", shQuote(file.path(work, "pmwr"))),
-    paste0("--out=", shQuote(record))), stdout = file.path(record, "qualify.stdout.txt"),
-    stderr = file.path(record, "qualify.stderr.txt"))
-  if (status == 0L) {
+  if (label_pair(workload_name, peer, input$path, file.path(work, "ledgr"), file.path(work, peer), record) == 0L) {
     comparison <- utils::read.csv(file.path(record, "comparison.csv"))
     result <- as.list(comparison[c("agreement", "reason", "ratio_admissible")])
     controls <- utils::read.csv(file.path(record, "controls.csv"))
@@ -690,13 +803,13 @@ not_reference <- c(
   "the image is not published; its identifier is declared by the launcher",
   if (!ledgr$public) "the ledgr commit is not in the public repository")
 writeLines(machine$flags, file.path(record, "cpu_flags.txt"))
-write_json(list(schema = 1L, id = id, created_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+write_json(list(schema = 1L, id = id, created_utc = now_utc(),
   mode = "qualify", status = if (complete) "complete" else "failed",
   reference = FALSE, not_reference_because = not_reference,
   harness = harness(),
   plan = list(path = "suite/plan_pmwr_slice.md", sha256 = sha256_text(file.path(home, "suite", "plan_pmwr_slice.md"))),
   ledgr = ledgr[c("requested", "commit", "source", "public", "version", "archive_sha256_observed")],
-  peers = list(PMwR = unname(utils::installed.packages()["PMwR", "Version"])),
+  peer = peer, peers = peer_versions(peer),
   payloads = payload,
   environment = c(environment, list(image = image, image_is = "declared by the launcher")),
   workload = list(name = workload_name, runs_per_arm = workload$iterations,

@@ -2,12 +2,12 @@
 
 Status: accepted by the maintainer on 2026-12-22. Drafted by Claude; Codex
 reviewed it twice, and round 2 returned PASS_AFTER_PATCHES with its three
-patches applied. Everything added afterwards, and the code, went through a
-third Codex review on 2026-12-22 (CHANGES_REQUIRED, 17 findings); the fixes
-are in and listed under "Open after the round 3 review". Build steps 1 and 2
-are done for 12x90. Of step 3, the four workloads are qualified on ledgr
-`a25ec6f2` and the memory reading is qualified. Of step 4, the timing
-command is built; no release record exists.
+patches applied. Everything added afterwards, and the code, went through two
+more Codex reviews on 2026-12-22, both CHANGES_REQUIRED; what was fixed,
+declined and left open is under "Open after the reviews". Build steps 1 and
+2 are done for 12x90. Of step 3, the four workloads are qualified for ledgr
+`f40f158e` against PMwR 1.3-1, and the memory reading is qualified. Of step
+4, the timing command is built; no release record exists.
 
 This page fixes the decisions that are expensive to change later: what the
 repository promises, what a record contains, and how a ledgr version is
@@ -24,8 +24,9 @@ is history.
    whether this promise applies. Replay checks it; a difference is kept as a
    failure, never explained away. Decisions are checked as far as an
    engine's outputs state them: every decision that could be executed, and
-   averages at the pulses where they were read. A record made before
-   2026-12-22 carries a hash of results only, so its replay proves results.
+   averages at the pulses where they were read. A record whose manifest has
+   no `decision_controls` carries a hash of results only, so its replay
+   proves results.
 2. **Elsewhere, results agree within the protocol's bounds.** On another
    CPU, even in the same image, decisions must match exactly and
    floating-point values must stay inside the bounds the protocol declares.
@@ -94,10 +95,13 @@ again when nothing that decides it has changed.
 ## Reference platform
 
 The container image is the environment. It holds R 4.6.1, the compiler, the
-peers and their dependencies, and ledgr's dependencies, installed from one
-dated CRAN snapshot when the image is built. The build recipe and lock file
-are in this repository. The built image is published and named by digest, so
-a replay does not depend on the snapshot service still answering.
+peers and their dependencies, and ledgr's dependencies, installed from a
+dated CRAN snapshot when the image is built, with the exceptions the lock
+file names. The build recipe and lock file are in this repository. The
+intent is to publish the built image and name it by digest, so that a replay
+does not depend on the snapshot service still answering. It is not published
+yet: every record says its image is declared by the launcher, and none is a
+reference record.
 
 Runs outside the container are not supported for now.
 
@@ -131,8 +135,10 @@ commit.
 
 ## Dependencies
 
-- The lock file lists every installed package with version, source and
-  SHA-256. Peers taken from GitHub are pinned by commit and archive hash.
+- The lock file lists every package installed on top of the base image, with
+  version, source and SHA-256. R itself and its base and recommended
+  packages come with the base image, which is pinned by digest. Peers taken
+  from GitHub are pinned by commit and archive hash.
 - A different set of packages means a new image, which is a new environment.
   One record never mixes environments, and a record is replayed in the image
   it was made in.
@@ -257,15 +263,47 @@ are byte-identical to the last release's; ad-hoc shapes for development
 runs; an availability-aware workload, to be designed with the full peer
 study; rebuilding the reuse store from committed records.
 
-## Open after the round 3 review
+## Open after the reviews
 
-The review text is not committed here. Fixed: evidence kept for every attempt; all checks before any timing; the
-record written whatever happens; the image, launch options, CPU set, limits
-and filesystem in the identities; nothing but the engine's runs inside a
-clock; the window budget enforced on a running attempt; release and
-development runs kept apart; proof that a timed process did the planned
-work; a loud failure when the memory peak cannot be reset; decisions in
-"exact"; replay from the archived harness; integrity checks on reuse.
+Codex reviewed the code twice on 2026-12-22 (rounds 3 and 4). The review
+texts are not committed here. The fixes to round 4 have not been reviewed;
+the next review is the one the rules require when a peer is admitted.
+
+What the code does now, as far as its own checks and rehearsals show:
+
+- Between an arm's start and finish there is only the engine's runs.
+- Every input, stored qualification and stored timing is checked before
+  anything is timed. A manifest exists from the start of a timing run and is
+  rewritten when it ends, including after an error or an interrupt.
+- Each timed process keeps its clocks, phases, memory rows and books; one
+  that failed, was censored or was refused keeps its captures too.
+- A timed process counts only if its files carry the launcher's token, its
+  books and memory rows are complete, it did the planned number of fresh,
+  finished runs in each arm, and its results hash to the qualified ones.
+- Identities cover the image recipe and declared image, the launcher, the
+  CPUs allowed, CPU quota and period, memory limit, work filesystem and the
+  launcher's host declarations. Stored payloads are used only if they are
+  the one asked for, complete, and unchanged.
+- A release run names its release, runs once per release, uses the plan's
+  limits in one window, and does not time a started block again without a
+  stated correction.
+- "Exact" replay covers decisions; replay uses the archived harness's input
+  recipe and comparison, and says whether its image was declared.
+
+Declined, with the reason:
+
+- Writing each engine's work straight into the record folder, so that a
+  process killed from outside leaves it behind. The record folder is a host
+  mount; writing engine output there would change what is timed. The
+  manifest and the attempt list are written before each launch instead.
+- Reading CPU and memory limits from parent groups. Inside the container
+  only its own group is visible. A release run refuses a host that shows no
+  limit files.
+- Putting CPU allocation into the qualification identity. If an allocation
+  changed an engine's results, the timed runs would no longer hash to the
+  qualified results and would be refused.
+- A window ledger that survives across invocations. A release run is one
+  invocation and refuses a nonzero "already spent".
 
 Not done, and due before a release record is published:
 

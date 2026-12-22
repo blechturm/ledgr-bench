@@ -57,13 +57,14 @@ To replay a committed record:
 
 ```
 docker run --rm -v "$PWD:/bench:ro" ledgr-bench \
-  Rscript /bench/bench.R reproduce --record=/bench/records/20261222-pmwr-12x90-qualify-2
+  Rscript /bench/bench.R reproduce --record=/bench/records/20261222-pmwr131-12x90-qualify-1
 ```
 
-The replay fetches the harness and ledgr at the commits the record's
-manifest names, checks the harness files against the hashes in the
-manifest, runs both engines again and compares the outputs with the
-record. On the CPU the record names they must be identical; on another CPU
+The replay needs the image the record was made in, which is the image this
+commit builds for the `20261222-pmwr131-*` records. It fetches the harness
+and ledgr at the commits the record's manifest names, checks the harness
+files against the hashes in the manifest, runs both engines again and
+compares the outputs with the record. On the CPU the record names they must be identical; on another CPU
 decisions, fills and holdings must be identical and prices and balances
 within the plan's bounds. CI does this on every push.
 
@@ -81,14 +82,18 @@ the ledgr repository (99 commits, 2026-05-31 to 2026-12-20). Paths and
 commands in that history are relative to the ledgr package root.
 
 - `bench.R`: the entry point.
-- `docker/`: the image recipe and the lock file of every package in it.
+- `docker/`: the image recipe and the lock file of every package installed
+  on top of the base image.
 - `inputs/`: the input files, their hashes and how each was made. The three
   large ones are not committed: a run makes them again from the recorded
   recipe and refuses a file that does not match its committed hash.
 - `suite/`: the harness. The ledgr and PMwR path runs on the current public
   ledgr API; the other peers' adapters are still the October ones.
-- `records/` and `reports/`: historical records and rendered reports,
-  measured on earlier ledgr builds. They do not qualify current ledgr.
+- `records/`: the folders named `20261222-pmwr131-*` are the current
+  qualifications, made with this harness. `20261222-pmwr-*` are the same
+  against PMwR 1.3-0, in the previous image. Everything older, and
+  `reports/`, was measured in October on earlier ledgr builds and is
+  history; it does not qualify current ledgr.
 - `dense/`: a historical copy. ledgr's dense oracle is owned and maintained
   in the ledgr repository.
 - `peer_benchmark.R`, `python/`, `run_record.ps1`: the legacy peer driver,

@@ -140,9 +140,10 @@ exactly. A deliberately changed fill must be detected.
   that a censored 100-run arm no longer says how many runs it finished.
 - Order: workloads as listed above; within each, PMwR's five processes, then
   ledgr's.
-- Every timed process must have done the planned work: the planned number of
-  fresh runs in each arm, each finished, none counted twice, and results that
-  hash to the qualified ones. Otherwise the engine's block is invalid.
+- Every timed process must have done the planned work: its files carry the
+  token its launcher gave it, and they show the planned number of fresh runs
+  in each arm, each finished, none counted twice, with results that hash to
+  the qualified ones. Otherwise the engine's block is invalid.
 - ledgr keeps its default DuckDB threads; math libraries run single-threaded
   (`OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`);
   `TZ=UTC`. The CPUs and memory given to the container are recorded.
@@ -199,7 +200,8 @@ its own host, and keeps the result in its record.
   censored, and the rest of that engine's runs on that workload are kept as
   unrun. Clocks of the runs that did finish are kept and never summarised.
 - 180 minutes in total for the slice's timed runs. An attempt gets its 20
-  minutes or what is left of the 180, whichever is less.
+  minutes or what is left of the 180, whichever is less. A release run is
+  one window: it names its release and there is one per release.
 - No retry for a better number, no outlier removal. Failed, censored and
   unrun attempts stay in the record. In a release run, a block that was
   started once is not timed again without a stated correction.

@@ -4,3 +4,7 @@ inputs/* -text
 docker/* text eol=lf
 *.sh text eol=lf
 *.rds binary
+# Record files whose bytes a manifest hashes: the engines' run books and
+# environment notes. They keep the bytes they were written with.
+records/**/*_books.csv -text
+records/**/environment.txt -text
