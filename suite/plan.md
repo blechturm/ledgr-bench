@@ -207,11 +207,19 @@ exactly. A deliberately changed fill must be detected.
 - Every engine's packages are compiled when the image is built, as far as
   the language does that at installation: R packages byte-compiled, Python
   packages compiled to bytecode. No timed process pays for it.
-- **Not settled, and to be settled here before any timed run with the new
-  peers:** how compiled code that an engine makes on first use and keeps on
-  disk is treated. vectorbt and PyBroker do this. In a fresh container the
-  first process compiles and the later ones do not, so the five processes
-  of a block do not start from the same state.
+- Before its five timed processes, every engine runs one priming process on
+  the same workload, ledgr included. Decided by the maintainer on 2026-12-22,
+  before any timed run with the new peers. The reason: vectorbt and PyBroker
+  compile their own library code the first time it runs and keep it on disk.
+  In a fresh container, on 12x90, vectorbt's first process took 17.0 s and
+  its next two 4.3 s and 4.4 s; PyBroker's 2.9 s, then 1.1 s and 1.0 s; the
+  compiled files appeared after the first process and none after. That cost
+  is paid once per installation, as R pays for compiling a package when it
+  is installed, so it is not charged to each timed process. It is not hidden
+  either: the priming process's clocks are kept and reported apart, as the
+  first run after installation for an engine's first workload in a
+  container. What every fresh process pays, such as importing a package and
+  loading its compiled code, stays in the cold clock.
 
 Timed runs need a completed qualification for the same workload, inputs,
 ledgr commit, engine files and image.

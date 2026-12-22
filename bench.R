@@ -523,7 +523,7 @@ if (command == "measure") {
   contract <- c("suite/collect.R", "suite/records.R")
   contract <- lapply(stats::setNames(contract, contract), function(file) sha256_text(file.path(home, file)))
   timing_identity <- function(engine, name, input_sha) c(payload_identity(engine, name, input_sha, "false"),
-    host, list(repetitions = repetitions), contract)
+    host, list(repetitions = repetitions, priming = "one untimed process before the timed ones"), contract)
   timing_files <- c("timings.csv", "memory.csv", "lifecycle.csv")
   clock <- function() proc.time()[["elapsed"]]
   attempts <- cells <- timings <- memory <- lifecycle <- plan <- list()
@@ -578,7 +578,8 @@ if (command == "measure") {
       dir.create(folder)
       reference <- qualified("ledgr", name, input)
       pairs <- controls <- list()
-      for (peer in names(peers)) {
+      # The peers being timed; ledgr timed alone still rests on one qualified pair.
+      for (peer in if (length(timed_peers)) timed_peers else names(peers)[1L]) {
         theirs <- qualified(peer, name, input)
         out <- file.path(folder, paste0("qualification-", peer))
         dir.create(out)
@@ -603,11 +604,12 @@ if (command == "measure") {
           clocks <- utils::read.csv(file.path(stored, "timings.csv"))
           life <- utils::read.csv(file.path(stored, "lifecycle.csv"))
           phases <- utils::read.csv(file.path(stored, "memory.csv"))
-          every <- sort(paste(rep(seq_len(repetitions), each = 2L), c("cold", "warm")))
+          # The priming process is repetition 0, the timed ones 1 to five.
+          every <- sort(paste(rep(0:repetitions, each = 2L), c("cold", "warm")))
           if (!identical(meta$control, controls[[engine]]) || !identical(sort(paste(clocks$repetition, clocks$arm)), every) ||
             !identical(sort(paste(life$repetition, life$arm)), every) || !all(life$control == meta$control) ||
             !all(clocks$workload == name) || !all(clocks$engine == engine) ||
-            !all(clocks$runs == workloads[[name]]$iterations) || !setequal(phases$repetition, seq_len(repetitions)))
+            !all(clocks$runs == workloads[[name]]$iterations) || !setequal(phases$repetition, 0:repetitions))
             stop("the stored timings of ", engine, " on ", name, " do not fit the current qualification and plan")
           block$reuse <- list(meta = meta, clocks = clocks, phases = phases, life = life)
         }
@@ -646,9 +648,13 @@ if (command == "measure") {
         done <- integer()
         tokens <- character()
         started <- FALSE
-        for (repetition in seq_len(repetitions)) {
+        # Repetition 0 is the priming process: the same work, run first and not
+        # timed with the others, so that whatever an engine compiles and keeps
+        # on first use is in place for all five timed processes. Its clocks
+        # are kept and reported apart.
+        for (repetition in 0:repetitions) {
           a <- list(id = sprintf("%s_%s_%02d", name, engine, repetition), engine = engine, workload = name,
-            repetition = repetition, mode = "measure")
+            repetition = repetition, kind = if (repetition == 0L) "priming" else "timed", mode = "measure")
           if (is.null(stopped) && remaining() < 1) stopped <- "the window budget ran out"
           if (!is.null(stopped)) {
             attempts[[a$id]] <- c(a, list(status = paste("unrun:", stopped)))
@@ -734,7 +740,12 @@ if (command == "measure") {
       utils::write.csv(timings, file.path(record, "timings.csv"), row.names = FALSE)
       utils::write.csv(memory, file.path(record, "memory.csv"), row.names = FALSE)
       utils::write.csv(do.call(rbind, lifecycle), file.path(record, "lifecycle.csv"), row.names = FALSE)
-      whole <- timings[timings$block == "complete", ]
+      # The priming processes: each engine's first one in this container is its
+      # first run after installation; later ones add what a workload compiles anew.
+      first <- timings[timings$repetition == 0L, ]
+      first$first_for_engine <- first$workload == first$workload[match(first$engine, first$engine)]
+      utils::write.csv(first, file.path(record, "priming.csv"), row.names = FALSE)
+      whole <- timings[timings$block == "complete" & timings$repetition > 0L, ]
       if (nrow(whole)) {
         spread <- function(x) c(median = stats::median(x), min = min(x), max = max(x), runs = length(x))
         summary <- do.call(data.frame, stats::aggregate(clock_sec ~ arm + engine + workload, whole, spread))
@@ -752,7 +763,8 @@ if (command == "measure") {
         summary$ledgr_over_peer <- ifelse(admitted, ours / summary$clock_sec_median, NA_real_)
         utils::write.csv(summary, file.path(record, "summary.csv"), row.names = FALSE)
         # The plan's four memory figures; every phase of every run stays in memory.csv.
-        named <- memory[memory$block == "complete" & memory$phase %in% c("preparation", "cold", "retained", "warm"), ]
+        named <- memory[memory$block == "complete" & memory$repetition > 0L &
+          memory$phase %in% c("preparation", "cold", "retained", "warm"), ]
         utils::write.csv(stats::aggregate(cbind(rss_kb, peak_kb) ~ phase + engine + workload, named, stats::median),
           file.path(record, "memory_summary.csv"), row.names = FALSE)
       }
@@ -852,7 +864,7 @@ write_json(list(schema = 1L, id = id, created_utc = now_utc(),
   mode = "qualify", status = if (complete) "complete" else "failed",
   reference = FALSE, not_reference_because = not_reference,
   harness = harness(),
-  plan = list(path = "suite/plan_pmwr_slice.md", sha256 = sha256_text(file.path(home, "suite", "plan_pmwr_slice.md"))),
+  plan = list(path = "suite/plan.md", sha256 = sha256_text(file.path(home, "suite", "plan.md"))),
   ledgr = ledgr[c("requested", "commit", "source", "public", "version", "archive_sha256_observed")],
   peer = peer, peers = peer_versions(peer),
   payloads = payload,
